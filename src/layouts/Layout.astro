@@ -1,0 +1,282 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'Katalog proyek web, mini-tool teknisi HP dan laptop, serta layanan servis software dari Zaycomcell.',
+  ogImage,
+  noindex = false,
+} = Astro.props;
+
+const siteUrl = Astro.site ?? new URL('https://zaycomcell.web.id');
+const canonicalURL = new URL(Astro.url.pathname, siteUrl);
+const fullTitle = title.includes('Zaycomcell') ? title : `${title} | Zaycomcell Hub`;
+const ogImageURL = ogImage ? new URL(ogImage, siteUrl) : null;
+
+const currentPath = Astro.url.pathname.endsWith('/')
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+
+const navItems = [
+  { label: 'Beranda', href: '/' },
+  { label: 'Proyek', href: '/proyek/' },
+  { label: 'Tools', href: '/tools/' },
+  { label: 'Jasa', href: '/jasa/' },
+];
+
+const isActive = (href: string) =>
+  href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+
+const currentYear = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:site_name" content="Zaycomcell Hub" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {ogImageURL && <meta property="og:image" content={ogImageURL} />}
+
+    <meta name="twitter:card" content={ogImageURL ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImageURL && <meta name="twitter:image" content={ogImageURL} />}
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/" aria-label="Zaycomcell Hub Beranda">
+          <img
+            class="brand-logo"
+            src="/images/logo-zaycomcell.webp"
+            alt="Logo Zaycomcell"
+            width="34"
+            height="34"
+          />
+          <span>Zaycomcell <span class="brand-sub">.web.id</span></span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navigasi utama">
+          {
+            navItems.map((item) => (
+              <a
+                class:list={['nav-link', { 'is-active': isActive(item.href) }]}
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))
+          }
+          <span class="nav-divider" aria-hidden="true"></span>
+          <a
+            class="btn btn-outline btn-sm"
+            href="https://zaycomcell.com/cek-servis/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Cek Servis ↗
+          </a>
+        </nav>
+
+        <button
+          id="nav-toggle"
+          class="nav-toggle"
+          type="button"
+          aria-label="Buka atau tutup menu navigasi"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <svg
+            class="icon-menu"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <svg
+            class="icon-close"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <nav id="mobile-menu" class="mobile-menu" aria-label="Navigasi seluler">
+        <div class="container">
+          <div class="mobile-nav-list">
+            {
+              navItems.map((item) => (
+                <a
+                  class:list={['nav-link', { 'is-active': isActive(item.href) }]}
+                  href={item.href}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              ))
+            }
+          </div>
+          <div class="mobile-nav-cta">
+            <a
+              class="btn btn-outline btn-sm"
+              href="https://zaycomcell.com/cek-servis/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Cek Status Servis ↗
+            </a>
+            <a
+              class="btn btn-primary btn-sm"
+              href="https://zaycomcell.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Blog Tutorial (.com) ↗
+            </a>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <a class="brand" href="/">
+              <img
+                class="brand-logo"
+                src="/images/logo-zaycomcell.webp"
+                alt="Logo Zaycomcell"
+                width="34"
+                height="34"
+              />
+              <span>Zaycomcell <span class="brand-sub">.web.id</span></span>
+            </a>
+            <p class="subtle" style="margin-top: 0.75rem; max-width: 42ch;">
+              Portal katalog proyek web, cheat sheet tombol &amp; kode diagnostik HP,
+              serta formulir konsultasi jasa servis software Zaycomcell.
+            </p>
+          </div>
+
+          <div>
+            <p class="footer-title">Menu Portal</p>
+            <ul class="footer-links">
+              {
+                navItems.map((item) => (
+                  <li>
+                    <a href={item.href}>{item.label}</a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div>
+            <p class="footer-title">Ekosistem Zaycomcell</p>
+            <ul class="footer-links">
+              <li>
+                <a
+                  href="https://zaycomcell.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Blog &amp; Tutorial (zaycomcell.com) ↗
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://zaycomcell.com/cek-servis/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Cek Status Servis ↗
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© {currentYear} Zaycomcell. Dibangun dengan Astro.</span>
+          <span>Ringan · Cepat · Tanpa Iklan</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const toggle = document.getElementById('nav-toggle');
+      const menu = document.getElementById('mobile-menu');
+
+      if (toggle && menu) {
+        const closeMenu = () => {
+          toggle.setAttribute('aria-expanded', 'false');
+          menu.classList.remove('is-open');
+        };
+
+        toggle.addEventListener('click', () => {
+          const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', String(!isExpanded));
+          menu.classList.toggle('is-open', !isExpanded);
+        });
+
+        menu.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', closeMenu);
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') closeMenu();
+        });
+
+        window.addEventListener('resize', () => {
+          if (window.innerWidth >= 768) closeMenu();
+        });
+      }
+    </script>
+  </body>
+</html>

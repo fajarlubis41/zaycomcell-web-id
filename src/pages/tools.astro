@@ -1,0 +1,873 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {
+  BRAND_TOOLS,
+  REINSTALL_CHECKLIST,
+  RECOMMENDED_GEAR,
+} from '../data/tools';
+
+const totalChecklistItems = REINSTALL_CHECKLIST.reduce(
+  (total, group) => total + group.items.length,
+  0
+);
+const totalCodes = BRAND_TOOLS.reduce(
+  (total, brand) => total + brand.dialerCodes.length,
+  0
+);
+---
+
+<Layout
+  title="Mini-Tool & Cheat Sheet Teknisi — Zaycomcell Hub"
+  description="Contekan kombinasi tombol Recovery, Fastboot, Download Mode, kode diagnostik dialer Android per merek, dan checklist standar instal ulang Windows."
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="badge badge-accent">Utilitas Teknisi · Gratis &amp; Ringan</span>
+      <h1>Mini-Tool &amp; Cheat Sheet Teknisi</h1>
+      <p class="section-lead">
+        Contekan cepat kombinasi tombol boot, kode cek hardware per merek HP, serta daftar
+        pengecekan standar sebelum dan sesudah instal ulang Windows.
+      </p>
+
+      <div class="summary-chips" aria-label="Ringkasan utilitas">
+        <span class="badge">{BRAND_TOOLS.length} merek HP</span>
+        <span class="badge badge-accent">{totalCodes} kode dialer</span>
+        <span class="badge badge-success">{totalChecklistItems} poin checklist</span>
+        <a class="badge jump-link" href="#checklist">Lompat ke Checklist ↓</a>
+        <a class="badge jump-link" href="#rekomendasi-alat">Alat Teknisi ↓</a>
+        <a class="badge jump-link" href="/shortcut/">Shortcut Android →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cheat Sheet Tombol Boot & Kode Diagnostik -->
+  <section class="section section-tight">
+    <div class="container">
+      <div class="section-header">
+        <h2>Tombol Boot &amp; Kode Cek HP per Merek</h2>
+        <p class="section-lead">
+          Pilih merek perangkat untuk menampilkan panduan masuk Recovery/Fastboot/Download Mode
+          serta kode dialer diagnostik.
+        </p>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Pilih merek HP">
+        {
+          BRAND_TOOLS.map((brand, index) => (
+            <button
+              type="button"
+              class:list={['filter-pill', { 'is-active': index === 0 }]}
+              data-brand-tab={brand.id}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+            >
+              {brand.name}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="brand-panels">
+        {
+          BRAND_TOOLS.map((brand, index) => (
+            <div
+              class="brand-panel"
+              data-brand-panel={brand.id}
+              hidden={index !== 0}
+            >
+              <div class="panel-heading">
+                <div>
+                  <h3>{brand.name}</h3>
+                  <span class="subtle">{brand.tagline}</span>
+                </div>
+                <span class="badge badge-accent">
+                  {brand.bootCombos.length} tombol · {brand.dialerCodes.length} kode
+                </span>
+              </div>
+
+              <div class="grid grid-2">
+                <!-- Kolom Tombol Boot -->
+                <div class="panel-column">
+                  <p class="column-title">Kombinasi Tombol Boot</p>
+                  <div class="item-stack">
+                    {
+                      brand.bootCombos.map((combo) => (
+                        <article class="card tool-card">
+                          <div class="tool-card-head">
+                            <h4>{combo.mode}</h4>
+                            <span class="key-pill">{combo.keys}</span>
+                          </div>
+                          <p class="muted">{combo.steps}</p>
+                          {combo.note && (
+                            <p class="tool-note">Catatan: {combo.note}</p>
+                          )}
+                        </article>
+                      ))
+                    }
+                  </div>
+                </div>
+
+                <!-- Kolom Kode Dialer -->
+                <div class="panel-column">
+                  <p class="column-title">Kode Diagnostik Dialer</p>
+                  <div class="item-stack">
+                    {
+                      brand.dialerCodes.map((dialer) => (
+                        <article class="card tool-card">
+                          <div class="dialer-row">
+                            <code class="dialer-code">{dialer.code}</code>
+                            <button
+                              type="button"
+                              class="btn btn-outline btn-sm copy-btn"
+                              data-copy={dialer.code}
+                              aria-label={`Salin kode ${dialer.code}`}
+                            >
+                              Salin
+                            </button>
+                          </div>
+                          <h4>{dialer.label}</h4>
+                          <p class="muted">{dialer.description}</p>
+                          {dialer.note && (
+                            <p class="tool-note">Catatan: {dialer.note}</p>
+                          )}
+                        </article>
+                      ))
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="disclaimer-box" role="note">
+        <strong>Catatan teknis:</strong> Letak tombol dan keaktifan kode dialer dapat sedikit
+        berbeda tergantung seri perangkat, chipset, versi Android, dan patch keamanan (misalnya
+        fitur <em>Auto Blocker</em> di Samsung terbaru). Selalu pastikan data penting sudah
+        dicadangkan sebelum melakukan reset atau flashing.
+      </div>
+    </div>
+  </section>
+
+  <!-- Checklist Instal Ulang Windows -->
+  <section id="checklist" class="section section-alt checklist-section">
+    <div class="container">
+      <div class="section-header-row">
+        <div>
+          <h2>Checklist Instal Ulang Windows</h2>
+          <p class="section-lead">
+            Centang setiap poin selama pengerjaan. Progres otomatis tersimpan di browser perangkat
+            ini.
+          </p>
+        </div>
+
+        <button id="reset-checklist" type="button" class="btn btn-outline btn-sm">
+          Reset Checklist
+        </button>
+      </div>
+
+      <div class="card progress-card">
+        <div class="progress-meta">
+          <span class="progress-label">Progres Pengecekan</span>
+          <span id="checklist-count" class="progress-value" aria-live="polite">
+            0 / {totalChecklistItems} selesai (0%)
+          </span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="checklist-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2 checklist-grid">
+        {
+          REINSTALL_CHECKLIST.map((group) => (
+            <div class="card checklist-group">
+              <div class="group-head">
+                <h3>{group.title}</h3>
+                <p class="subtle">{group.subtitle}</p>
+              </div>
+
+              <ul class="checklist-list">
+                {
+                  group.items.map((item) => {
+                    const inputId = `check-${group.id}-${item.id}`;
+                    const storageId = `${group.id}:${item.id}`;
+                    return (
+                      <li class="checklist-item">
+                        <input
+                          id={inputId}
+                          type="checkbox"
+                          class="checklist-input"
+                          data-check-id={storageId}
+                        />
+                        <label for={inputId} class="checklist-label">
+                          <span class="checklist-title">{item.label}</span>
+                          {item.detail && (
+                            <span class="checklist-detail">{item.detail}</span>
+                          )}
+                        </label>
+                      </li>
+                    );
+                  })
+                }
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Rekomendasi Alat Teknisi (Opsional Afiliasi) -->
+  <section id="rekomendasi-alat" class="section gear-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="badge badge-accent gear-kicker">Kriteria Teknis</span>
+        <h2>Rekomendasi Alat Teknisi</h2>
+        <p class="section-lead">
+          Perlengkapan dasar yang relevan dengan checklist instal ulang dan koneksi servis di
+          halaman ini. Fokus pada spesifikasi yang perlu diperhatikan sebelum membeli.
+        </p>
+      </div>
+
+      <div class="grid grid-2">
+        {
+          RECOMMENDED_GEAR.map((item) => {
+            const trimmedUrl = item.url?.trim();
+            const affiliateUrl =
+              trimmedUrl && trimmedUrl.startsWith('https://')
+                ? trimmedUrl
+                : undefined;
+            return (
+              <article class="card card-interactive gear-card">
+                <div class="gear-card-head">
+                  <span class="badge">{item.category}</span>
+                  {!affiliateUrl && (
+                    <span class="badge badge-warn">Tautan menyusul</span>
+                  )}
+                </div>
+
+                <h3>{item.name}</h3>
+                <p class="muted gear-usecase">{item.useCase}</p>
+
+                <div class="spec-box">
+                  <p class="spec-label">Hal yang perlu dicek</p>
+                  <ul class="spec-list">
+                    {item.specs.map((spec) => (
+                      <li>{spec}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="card-footer">
+                  {affiliateUrl ? (
+                    <a
+                      class="btn btn-primary btn-sm"
+                      href={affiliateUrl}
+                      target="_blank"
+                      rel="sponsored nofollow noopener noreferrer"
+                    >
+                      Cek di {item.platform ?? 'Marketplace'} ↗
+                    </a>
+                  ) : (
+                    <span class="subtle gear-pending">
+                      Gunakan kriteria di atas saat mencari produk di marketplace pilihan.
+                    </span>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+
+      <p class="gear-disclosure" role="note">
+        <strong>Transparansi:</strong> Sebagian tautan pembelian pada bagian ini dapat berupa
+        tautan afiliasi; tidak ada biaya tambahan bagi pembeli.
+      </p>
+    </div>
+  </section>
+
+  <!-- CTA Panduan & Bantuan -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="card cta-banner">
+        <div>
+          <h2>Butuh Panduan Lengkap atau Bantuan Langsung?</h2>
+          <p class="muted">
+            Baca langkah detail (Rufus, driver, dan perbaikan software) di blog utama, atau
+            konsultasikan kendala perangkat lewat halaman Jasa.
+          </p>
+        </div>
+        <div class="cta-banner-actions">
+          <a
+            class="btn btn-dark"
+            href="https://zaycomcell.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Blog Tutorial (.com) ↗
+          </a>
+          <a class="btn btn-primary" href="/jasa/">Konsultasi Jasa</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: 2.5rem 2rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-head h1 {
+    margin-top: 0.75rem;
+  }
+
+  .summary-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1.15rem;
+  }
+
+  .jump-link {
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text);
+    transition: border-color var(--transition), color var(--transition);
+  }
+
+  .jump-link:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .section-tight {
+    padding-block: 2.25rem 2.75rem;
+  }
+
+  .section-alt {
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-border);
+  }
+
+  .checklist-section {
+    scroll-margin-top: calc(var(--header-height) + 0.5rem);
+  }
+
+  .brand-panel[hidden] {
+    display: none;
+  }
+
+  .panel-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .panel-heading h3 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+
+  .panel-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .column-title {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-subtle);
+  }
+
+  .item-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .tool-card {
+    gap: 0.5rem;
+  }
+
+  .tool-card h4 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .tool-card p {
+    margin: 0;
+    font-size: 0.93rem;
+  }
+
+  .tool-card-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+  }
+
+  .key-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: var(--color-dark);
+    color: #fff;
+  }
+
+  .dialer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .dialer-code {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+  }
+
+  .copy-btn.is-copied {
+    background: var(--color-wa-soft);
+    border-color: var(--color-wa);
+    color: var(--color-wa-hover);
+  }
+
+  .tool-note {
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  .disclaimer-box {
+    margin-top: 1.5rem;
+    padding: 0.95rem 1.1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid #fde68a;
+    background: var(--color-warn-soft);
+    color: var(--color-warn-text);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .progress-card {
+    margin-bottom: 1.25rem;
+    gap: 0.65rem;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .progress-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .progress-label {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .progress-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-alt);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, var(--color-primary), var(--color-wa));
+    transition: width 0.22s ease;
+  }
+
+  .checklist-grid {
+    align-items: start;
+  }
+
+  .checklist-group {
+    padding: 1.35rem;
+  }
+
+  .group-head h3 {
+    margin: 0 0 0.25rem;
+  }
+
+  .group-head p {
+    margin: 0;
+  }
+
+  .checklist-list {
+    list-style: none;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    transition: border-color var(--transition), background-color var(--transition);
+  }
+
+  .checklist-item:has(.checklist-input:checked) {
+    background: var(--color-wa-soft);
+    border-color: #bbf7d0;
+  }
+
+  .checklist-input {
+    width: 18px;
+    height: 18px;
+    margin-top: 0.2rem;
+    accent-color: var(--color-wa);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .checklist-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    cursor: pointer;
+    flex: 1;
+  }
+
+  .checklist-title {
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-text);
+  }
+
+  .checklist-input:checked + .checklist-label .checklist-title {
+    text-decoration: line-through;
+    color: var(--color-text-muted);
+  }
+
+  .checklist-detail {
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  .gear-section {
+    scroll-margin-top: calc(var(--header-height) + 0.5rem);
+    padding-bottom: 1.75rem;
+  }
+
+  .gear-kicker {
+    align-self: flex-start;
+  }
+
+  .gear-card {
+    gap: 0.7rem;
+  }
+
+  .gear-card h3 {
+    margin: 0;
+    font-size: 1.12rem;
+  }
+
+  .gear-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+
+  .gear-usecase {
+    margin: 0;
+    font-size: 0.93rem;
+  }
+
+  .spec-box {
+    padding: 0.8rem 0.95rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+  }
+
+  .spec-label {
+    margin: 0 0 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-subtle);
+  }
+
+  .spec-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.89rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  .gear-pending {
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+
+  .gear-disclosure {
+    margin: 1.25rem 0 0;
+    padding: 0.75rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--color-border-strong);
+    background: var(--color-surface);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--color-text-subtle);
+  }
+
+  .cta-banner {
+    padding: 1.75rem;
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+    border-color: #bfdbfe;
+    gap: 1.25rem;
+  }
+
+  .cta-banner h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.35rem;
+  }
+
+  .cta-banner p {
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  .cta-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  @media (min-width: 768px) {
+    .cta-banner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cta-banner-actions {
+      flex-shrink: 0;
+    }
+  }
+</style>
+
+<script>
+  // --- 1. Tab filter merek HP ---
+  const brandButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-brand-tab]')
+  );
+  const brandPanels = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-brand-panel]')
+  );
+
+  const selectBrand = (brandId: string, updateUrl = true) => {
+    brandButtons.forEach((btn) => {
+      const isMatch = btn.dataset.brandTab === brandId;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-pressed', String(isMatch));
+    });
+
+    brandPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.brandPanel !== brandId;
+    });
+
+    if (updateUrl) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('brand', brandId);
+      window.history.replaceState({}, '', url);
+    }
+  };
+
+  brandButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.brandTab;
+      if (id) selectBrand(id);
+    });
+  });
+
+  const initialBrand = new URLSearchParams(window.location.search).get('brand');
+  if (
+    initialBrand &&
+    brandButtons.some((btn) => btn.dataset.brandTab === initialBrand)
+  ) {
+    selectBrand(initialBrand, false);
+  }
+
+  // --- 2. Tombol salin kode dialer ---
+  const copyTimers = new WeakMap<HTMLButtonElement, number>();
+
+  const copyText = async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Lanjut ke fallback textarea
+    }
+
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return copied;
+    } catch {
+      return false;
+    }
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const value = btn.dataset.copy;
+      if (!value) return;
+
+      const ok = await copyText(value);
+      const prevTimer = copyTimers.get(btn);
+      if (prevTimer) window.clearTimeout(prevTimer);
+
+      if (ok) {
+        btn.textContent = 'Tersalin ✓';
+        btn.classList.add('is-copied');
+      } else {
+        btn.textContent = 'Gagal salin';
+      }
+
+      const timer = window.setTimeout(() => {
+        btn.textContent = 'Salin';
+        btn.classList.remove('is-copied');
+      }, 1800);
+      copyTimers.set(btn, timer);
+    });
+  });
+
+  // --- 3. Checklist instal ulang dengan penyimpanan localStorage ---
+  const STORAGE_KEY = 'zaycomcell_reinstall_checklist_v1';
+  const checkboxes = Array.from(
+    document.querySelectorAll<HTMLInputElement>('[data-check-id]')
+  );
+  const countEl = document.getElementById('checklist-count');
+  const barEl = document.getElementById('checklist-bar');
+  const resetBtn = document.getElementById('reset-checklist');
+
+  const loadCheckedIds = (): Set<string> => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return new Set();
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return new Set(parsed.filter((item): item is string => typeof item === 'string'));
+      }
+    } catch {
+      // Abaikan jika storage diblokir browser
+    }
+    return new Set();
+  };
+
+  const saveCheckedIds = (ids: string[]) => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+    } catch {
+      // Abaikan jika storage diblokir browser
+    }
+  };
+
+  const updateProgress = () => {
+    const total = checkboxes.length;
+    const checkedIds = checkboxes
+      .filter((box) => box.checked && box.dataset.checkId)
+      .map((box) => box.dataset.checkId as string);
+    const done = checkedIds.length;
+    const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    if (countEl) {
+      countEl.textContent = `${done} / ${total} selesai (${percent}%)`;
+    }
+
+    if (barEl) {
+      barEl.style.width = `${percent}%`;
+    }
+
+    saveCheckedIds(checkedIds);
+  };
+
+  const savedSet = loadCheckedIds();
+  checkboxes.forEach((box) => {
+    const id = box.dataset.checkId;
+    if (id && savedSet.has(id)) {
+      box.checked = true;
+    }
+    box.addEventListener('change', updateProgress);
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    checkboxes.forEach((box) => {
+      box.checked = false;
+    });
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Abaikan jika storage diblokir
+    }
+    updateProgress();
+  });
+
+  updateProgress();
+</script>

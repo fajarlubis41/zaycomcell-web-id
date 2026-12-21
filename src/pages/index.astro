@@ -1,16 +1,495 @@
 ---
+import Layout from '../layouts/Layout.astro';
+import {
+  PROJECTS,
+  getFeaturedProjects,
+  buildProjectWaLink,
+  type ProjectStatus,
+} from '../data/projects';
+import { BRAND_TOOLS, REINSTALL_CHECKLIST } from '../data/tools';
+
+const featuredProjects = getFeaturedProjects();
+
+const liveProjectsCount = PROJECTS.filter((p) => p.status === 'live').length;
+const totalChecklistItems = REINSTALL_CHECKLIST.reduce(
+  (total, group) => total + group.items.length,
+  0
+);
+const totalCodes = BRAND_TOOLS.reduce(
+  (total, brand) => total + brand.dialerCodes.length,
+  0
+);
+
+const statusBadgeClass: Record<ProjectStatus, string> = {
+  live: 'badge-success',
+  arsip: 'badge-warn',
+  privat: '',
+};
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout
+  title="Zaycomcell Hub — Katalog Proyek Web & Mini-Tool Teknisi"
+  description="Portal katalog proyek web, cheat sheet tombol Recovery/Fastboot dan kode diagnostik HP, serta konsultasi jasa servis software dari Zaycomcell."
+>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="badge badge-accent">Zaycomcell · Portal Proyek &amp; Utilitas</span>
+        <h1 class="hero-title">
+          Katalog Proyek Web &amp; <span class="text-primary">Mini-Tool Teknisi</span>
+        </h1>
+        <p class="hero-lead">
+          Tempat berkumpulnya hasil pengerjaan website ringan berbasis Astro &amp; Google Sheets,
+          contekan cepat kombinasi tombol boot HP, hingga formulir konsultasi servis software
+          tanpa ribet.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/proyek/">Lihat Katalog Proyek</a>
+          <a class="btn btn-outline" href="/tools/">Buka Mini-Tool Teknisi</a>
+          <a
+            class="btn btn-dark"
+            href="https://zaycomcell.com/cek-servis/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Cek Servis ↗
+          </a>
+        </div>
+      </div>
+
+      <aside class="card hero-stats-card" aria-label="Ringkasan isi portal">
+        <p class="stats-kicker">Isi Portal Saat Ini</p>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-value">{PROJECTS.length}</span>
+            <span class="stat-label">Proyek &amp; Studi Kasus ({liveProjectsCount} Live)</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">{BRAND_TOOLS.length}</span>
+            <span class="stat-label">Merek HP di Cheat Sheet</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">{totalCodes}</span>
+            <span class="stat-label">Kode Diagnostik Dialer</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">{totalChecklistItems}</span>
+            <span class="stat-label">Poin Checklist Instal Ulang</span>
+          </div>
+        </div>
+        <p class="subtle stats-note">
+          Terpisah dari blog utama <strong>zaycomcell.com</strong> agar tetap ringan dan bebas iklan.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Proyek Unggulan -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header-row">
+        <div>
+          <h2>Proyek Unggulan</h2>
+          <p class="section-lead">
+            Solusi web ringan yang sudah aktif dipakai untuk operasional konter, organisasi, dan
+            informasi publik.
+          </p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/proyek/">
+          Semua Proyek ({PROJECTS.length}) →
+        </a>
+      </div>
+
+      <div class="grid grid-3">
+        {
+          featuredProjects.map((project) => (
+            <article class="card card-interactive">
+              <div class="card-media media-frame">
+                {project.image && (
+                  <img
+                    src={project.image}
+                    alt={project.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                    data-fallback-img
+                  />
+                )}
+                <div class="media-fallback" hidden={Boolean(project.image)}>
+                  <span class="badge badge-accent">{project.categoryLabel}</span>
+                  <span class="fallback-title">{project.title}</span>
+                  <span class="subtle">{project.year}</span>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <div class="meta-row">
+                  <span class="badge badge-accent">{project.categoryLabel}</span>
+                  <span class:list={['badge', statusBadgeClass[project.status]]}>
+                    {project.statusLabel}
+                  </span>
+                </div>
+
+                <h3>{project.title}</h3>
+                <p class="subtle">{project.summary}</p>
+
+                <div class="tag-list">
+                  {project.stack.slice(0, 3).map((tech) => (
+                    <span class="badge">{tech}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div class="card-footer">
+                {project.liveUrl && (
+                  <a
+                    class="btn btn-primary btn-sm"
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Lihat Live ↗
+                  </a>
+                )}
+                <a
+                  class="btn btn-outline btn-sm"
+                  href={buildProjectWaLink(project.waTopic)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Tanya Serupa
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Pintasan Mini-Tool Teknisi -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header-row">
+        <div>
+          <h2>Mini-Tool &amp; Cheat Sheet Teknisi</h2>
+          <p class="section-lead">
+            Pilih merek HP untuk melihat kombinasi tombol masuk Recovery/Fastboot/Download Mode
+            dan kode cek hardware.
+          </p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="/tools/">Buka Semua Tools →</a>
+      </div>
+
+      <div class="brand-grid">
+        {
+          BRAND_TOOLS.map((brand) => (
+            <a class="card card-interactive brand-card" href={`/tools/?brand=${brand.id}`}>
+              <div class="brand-card-top">
+                <span class="brand-initial" aria-hidden="true">
+                  {brand.name.slice(0, 1)}
+                </span>
+                <span class="subtle">{brand.tagline}</span>
+              </div>
+              <h3>{brand.name}</h3>
+              <p class="subtle">
+                {brand.bootCombos.length} tombol boot · {brand.dialerCodes.length} kode cek
+              </p>
+            </a>
+          ))
+        }
+
+        <a class="card card-interactive brand-card brand-card-accent" href="/tools/#checklist">
+          <div class="brand-card-top">
+            <span class="badge badge-accent">Checklist</span>
+            <span class="subtle">Windows</span>
+          </div>
+          <h3>Sebelum &amp; Sesudah Instal Ulang</h3>
+          <p class="subtle">
+            {totalChecklistItems} poin pengecekan standar agar data &amp; driver aman.
+          </p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Layanan & Ekosistem -->
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2">
+        <div class="card cta-card cta-card-primary">
+          <span class="badge badge-accent">Layanan Tanpa Stok</span>
+          <h2>Butuh Servis Software atau Web Ringan?</h2>
+          <p class="muted">
+            Ceritakan keluhan perangkat atau konsep website yang ingin dibuat. Formulir otomatis
+            akan menyusun pesan rapi yang langsung diteruskan ke WhatsApp.
+          </p>
+          <div class="card-footer">
+            <a class="btn btn-primary" href="/jasa/">Isi Form Konsultasi</a>
+            <a
+              class="btn btn-whatsapp"
+              href={buildProjectWaLink('Konsultasi layanan servis software / pembuatan web')}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Chat WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <div class="card cta-card">
+          <span class="badge">Ekosistem Utama</span>
+          <h2>Cari Tutorial Lengkap atau Status Servis?</h2>
+          <p class="muted">
+            Artikel panduan teknis (Rufus, driver, flashing, hingga tips perangkat) dan pelacakan
+            nota servis tetap dipusatkan di situs utama agar mudah ditemukan.
+          </p>
+          <div class="card-footer">
+            <a
+              class="btn btn-dark"
+              href="https://zaycomcell.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Blog zaycomcell.com ↗
+            </a>
+            <a
+              class="btn btn-outline"
+              href="https://zaycomcell.com/cek-servis/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Cek Resi Servis ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    padding-block: 3rem 2.75rem;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(180deg, #ffffff 0%, var(--color-bg) 100%);
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .hero {
+      padding-block: 4rem 3.5rem;
+    }
+
+    .hero-grid {
+      grid-template-columns: 1.35fr 1fr;
+    }
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .hero-title {
+    margin: 0;
+  }
+
+  .text-primary {
+    color: var(--color-primary);
+  }
+
+  .hero-lead {
+    margin: 0;
+    max-width: 56ch;
+    font-size: 1.05rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 0.35rem;
+  }
+
+  .hero-stats-card {
+    padding: 1.5rem;
+    background: var(--color-surface);
+  }
+
+  .stats-kicker {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-subtle);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  .stat-item {
+    background: var(--color-surface-alt);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .stat-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--color-text);
+  }
+
+  .stat-label {
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: var(--color-text-muted);
+  }
+
+  .stats-note {
+    margin: 0;
+    font-size: 0.84rem;
+  }
+
+  .section-alt {
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-border);
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .media-frame {
+    position: relative;
+  }
+
+  .media-fallback {
+    width: 100%;
+    height: 100%;
+    padding: 1.15rem;
+    background: linear-gradient(135deg, var(--color-primary-soft) 0%, #e2e8f0 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 0.35rem;
+  }
+
+  .media-fallback[hidden] {
+    display: none;
+  }
+
+  .fallback-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-text);
+  }
+
+  .brand-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 560px) {
+    .brand-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .brand-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .brand-card {
+    gap: 0.45rem;
+  }
+
+  .brand-card h3 {
+    margin: 0;
+  }
+
+  .brand-card p {
+    margin: 0;
+  }
+
+  .brand-card-accent {
+    background: var(--color-primary-soft);
+    border-color: #bfdbfe;
+  }
+
+  .brand-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .brand-initial {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--color-surface-alt);
+    color: var(--color-primary);
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cta-card {
+    padding: 1.75rem;
+    align-items: flex-start;
+  }
+
+  .cta-card-primary {
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+    border-color: #bfdbfe;
+  }
+
+  .cta-card h2 {
+    margin: 0;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLImageElement>('img[data-fallback-img]').forEach((img) => {
+    const showFallback = () => {
+      img.hidden = true;
+      const fallback = img.nextElementSibling;
+      if (fallback instanceof HTMLElement) {
+        fallback.hidden = false;
+      }
+    };
+
+    if (img.complete && img.naturalWidth === 0) {
+      showFallback();
+    } else {
+      img.addEventListener('error', showFallback, { once: true });
+    }
+  });
+</script>

@@ -1,0 +1,440 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {
+  PROJECTS,
+  PROJECT_CATEGORIES,
+  buildProjectWaLink,
+  type ProjectCategory,
+  type ProjectStatus,
+} from '../data/projects';
+
+const getCategoryCount = (categoryId: ProjectCategory) =>
+  categoryId === 'semua'
+    ? PROJECTS.length
+    : PROJECTS.filter((project) => project.category === categoryId).length;
+
+const statusBadgeClass: Record<ProjectStatus, string> = {
+  live: 'badge-success',
+  arsip: 'badge-warn',
+  privat: '',
+};
+
+const liveCount = PROJECTS.filter((project) => project.status === 'live').length;
+const nonLiveCount = PROJECTS.length - liveCount;
+---
+
+<Layout
+  title="Katalog Proyek — Zaycomcell Hub"
+  description="Daftar proyek website, sistem operasional berbasis Google Sheets, dan studi kasus aplikasi web yang dibangun Zaycomcell."
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="badge badge-accent">Portofolio &amp; Studi Kasus</span>
+      <h1>Katalog Proyek Zaycomcell</h1>
+      <p class="section-lead">
+        Kumpulan sistem web, situs profil organisasi, dan alat bantu operasional yang dibangun
+        mengutamakan kecepatan, kemudahan perawatan, serta biaya hosting efisien.
+      </p>
+
+      <div class="summary-chips" aria-label="Ringkasan proyek">
+        <span class="badge">{PROJECTS.length} total proyek</span>
+        <span class="badge badge-success">{liveCount} aktif live</span>
+        <span class="badge badge-warn">{nonLiveCount} arsip / privat</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-tight">
+    <div class="container">
+      <div class="filter-row">
+        <div class="filter-bar" role="group" aria-label="Filter kategori proyek">
+          {
+            PROJECT_CATEGORIES.map((category, index) => (
+              <button
+                type="button"
+                class:list={['filter-pill', { 'is-active': index === 0 }]}
+                data-filter={category.id}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+              >
+                {category.label} ({getCategoryCount(category.id)})
+              </button>
+            ))
+          }
+        </div>
+        <p id="project-count" class="subtle result-count" aria-live="polite">
+          Menampilkan {PROJECTS.length} proyek
+        </p>
+      </div>
+
+      <div id="project-grid" class="grid grid-2">
+        {
+          PROJECTS.map((project) => (
+            <article
+              class="card card-interactive project-card"
+              data-category={project.category}
+              data-status={project.status}
+            >
+              <div class="card-media media-frame">
+                {project.image && (
+                  <img
+                    src={project.image}
+                    alt={project.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                    data-fallback-img
+                  />
+                )}
+                <div class="media-fallback" hidden={Boolean(project.image)}>
+                  <span class="badge badge-accent">{project.categoryLabel}</span>
+                  <span class="fallback-title">{project.title}</span>
+                  <span class="subtle">
+                    Pratinjau belum diunggah · {project.statusLabel}
+                  </span>
+                </div>
+              </div>
+
+              <div class="card-body">
+                <div class="meta-row">
+                  <span class="badge badge-accent">{project.categoryLabel}</span>
+                  <span class:list={['badge', statusBadgeClass[project.status]]}>
+                    {project.statusLabel}
+                  </span>
+                  <span class="meta-year">{project.year}</span>
+                </div>
+
+                <h2>{project.title}</h2>
+                <p class="muted">{project.summary}</p>
+
+                <dl class="case-study-box">
+                  <div>
+                    <dt>Masalah yang diselesaikan</dt>
+                    <dd>{project.problemSolved}</dd>
+                  </div>
+                  <div>
+                    <dt>Pendekatan &amp; solusi</dt>
+                    <dd>{project.solution}</dd>
+                  </div>
+                </dl>
+
+                <div class="tag-list">
+                  {project.stack.map((tech) => (
+                    <span class="badge">{tech}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div class="card-footer project-footer">
+                {project.liveUrl ? (
+                  <a
+                    class="btn btn-primary btn-sm"
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Lihat Live ↗
+                  </a>
+                ) : (
+                  <span class="status-note">
+                    {project.status === 'arsip'
+                      ? 'Arsip studi kasus (tanpa link live)'
+                      : 'Tampilan internal (privat)'}
+                  </span>
+                )}
+
+                <a
+                  class="btn btn-whatsapp btn-sm"
+                  href={buildProjectWaLink(project.waTopic)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Mau Dibuatkan yang Mirip?
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <div id="empty-state" class="card empty-state" hidden>
+        <h3>Belum ada proyek di kategori ini</h3>
+        <p class="subtle">Pilih kategori lain untuk melihat seluruh daftar karya.</p>
+        <button id="reset-filter" type="button" class="btn btn-outline btn-sm">
+          Tampilkan Semua Proyek
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container">
+      <div class="card cta-banner">
+        <div>
+          <h2>Punya Ide Sistem Serupa untuk Usaha atau Organisasi?</h2>
+          <p class="muted">
+            Mulai dari web profil, laporan kas terhubung Google Sheets, sampai halaman cek resi
+            pelanggan. Diskusikan kebutuhan awal secara gratis.
+          </p>
+        </div>
+        <div class="cta-banner-actions">
+          <a class="btn btn-primary" href="/jasa/">Isi Form Kebutuhan</a>
+          <a
+            class="btn btn-whatsapp"
+            href={buildProjectWaLink('Pembuatan website atau sistem web custom')}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Diskusi via WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: 2.5rem 2rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-head h1 {
+    margin-top: 0.75rem;
+  }
+
+  .summary-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1.15rem;
+  }
+
+  .section-tight {
+    padding-block: 2.25rem 2.5rem;
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .filter-row .filter-bar {
+    margin-bottom: 0;
+  }
+
+  .result-count {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .project-card[hidden] {
+    display: none;
+  }
+
+  .project-card h2 {
+    font-size: 1.3rem;
+    margin: 0;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .meta-year {
+    margin-left: auto;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+  }
+
+  .media-frame {
+    position: relative;
+  }
+
+  .media-fallback {
+    width: 100%;
+    height: 100%;
+    padding: 1.25rem;
+    background: linear-gradient(135deg, var(--color-primary-soft) 0%, #e2e8f0 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 0.35rem;
+  }
+
+  .media-fallback[hidden] {
+    display: none;
+  }
+
+  .fallback-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-text);
+  }
+
+  .case-study-box {
+    margin: 0.25rem 0;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .case-study-box dt {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-subtle);
+    margin-bottom: 0.15rem;
+  }
+
+  .case-study-box dd {
+    margin: 0;
+    font-size: 0.91rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+
+  .project-footer {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .status-note {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+  }
+
+  .empty-state {
+    text-align: center;
+    align-items: center;
+    padding: 2.5rem 1.5rem;
+  }
+
+  .empty-state[hidden] {
+    display: none;
+  }
+
+  .cta-banner {
+    padding: 1.75rem;
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+    border-color: #bfdbfe;
+    gap: 1.25rem;
+  }
+
+  .cta-banner h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.35rem;
+  }
+
+  .cta-banner p {
+    margin: 0;
+    max-width: 60ch;
+  }
+
+  .cta-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  @media (min-width: 768px) {
+    .cta-banner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cta-banner-actions {
+      flex-shrink: 0;
+    }
+  }
+</style>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('.filter-pill'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.project-card'));
+  const countEl = document.getElementById('project-count');
+  const emptyEl = document.getElementById('empty-state');
+  const resetBtn = document.getElementById('reset-filter');
+
+  const applyFilter = (selected: string, updateUrl = true) => {
+    let visible = 0;
+
+    buttons.forEach((btn) => {
+      const isMatch = btn.dataset.filter === selected;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-pressed', String(isMatch));
+    });
+
+    cards.forEach((card) => {
+      const match = selected === 'semua' || card.dataset.category === selected;
+      card.hidden = !match;
+      if (match) visible += 1;
+    });
+
+    if (countEl) {
+      countEl.textContent = `Menampilkan ${visible} proyek`;
+    }
+
+    if (emptyEl) {
+      emptyEl.hidden = visible > 0;
+    }
+
+    if (updateUrl) {
+      const url = new URL(window.location.href);
+      if (selected === 'semua') {
+        url.searchParams.delete('kategori');
+      } else {
+        url.searchParams.set('kategori', selected);
+      }
+      window.history.replaceState({}, '', url);
+    }
+  };
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyFilter(btn.dataset.filter ?? 'semua');
+    });
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    applyFilter('semua');
+  });
+
+  // Baca filter awal dari URL query (?kategori=operasional, dll.)
+  const initialCategory = new URLSearchParams(window.location.search).get('kategori');
+  if (initialCategory && buttons.some((btn) => btn.dataset.filter === initialCategory)) {
+    applyFilter(initialCategory, false);
+  }
+
+  // Fallback rapi jika file screenshot .webp belum ada di public/images/
+  document.querySelectorAll<HTMLImageElement>('img[data-fallback-img]').forEach((img) => {
+    const showFallback = () => {
+      img.hidden = true;
+      const fallback = img.nextElementSibling;
+      if (fallback instanceof HTMLElement) {
+        fallback.hidden = false;
+      }
+    };
+
+    if (img.complete && img.naturalWidth === 0) {
+      showFallback();
+    } else {
+      img.addEventListener('error', showFallback, { once: true });
+    }
+  });
+</script>

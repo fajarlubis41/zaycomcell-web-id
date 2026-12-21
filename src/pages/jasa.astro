@@ -1,0 +1,574 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { WHATSAPP_NUMBER } from '../data/projects';
+
+const serviceOptions = [
+  {
+    value: 'servis-hp',
+    label: 'Servis Software HP (FRP / Flashing / Optimasi)',
+  },
+  {
+    value: 'servis-laptop',
+    label: 'Servis Software Laptop & Instal Ulang Windows',
+  },
+  {
+    value: 'web-profil',
+    label: 'Pembuatan Website Profil (Organisasi / Masjid / UMKM)',
+  },
+  {
+    value: 'sistem-sheets',
+    label: 'Sistem Web Operasional & Google Sheets (Cek Servis / Kas / Nota)',
+  },
+  {
+    value: 'aplikasi-kasir',
+    label: 'Pembuatan Aplikasi Kasir / Utilitas Sederhana',
+  },
+  {
+    value: 'lainnya',
+    label: 'Konsultasi Umum / Lainnya',
+  },
+];
+
+const referenceOptions = [
+  'Belum ada referensi khusus',
+  'Sistem Cek Servis Mandiri (Google Sheets)',
+  'Web Profil seperti Keris Pusaka Institute',
+  'Web Masjid + Laporan Kas Google Sheets',
+  'Aplikasi Kasir (Kasir-Pro CLI / GUI)',
+  'Modul Cetak Nota Online',
+];
+---
+
+<Layout
+  title="Konsultasi Jasa Servis & Pembuatan Web — Zaycomcell Hub"
+  description="Formulir konsultasi jasa servis software HP/laptop dan pembuatan website ringan berbasis Astro & Google Sheets yang otomatis menyusun draf pesan WhatsApp."
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="badge badge-accent">Layanan Software &amp; Web</span>
+      <h1>Konsultasi Jasa Zaycomcell</h1>
+      <p class="section-lead">
+        Pilih kebutuhan di bawah ini agar pesan konsultasi langsung tersusun rapi sebelum masuk
+        ke WhatsApp—tanpa perlu repot mengetik ulang detail awal.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section-tight">
+    <div class="container jasa-layout">
+      <!-- Form Utama -->
+      <div class="form-card">
+        <h2>Susun Pesan Konsultasi</h2>
+        <p class="subtle form-intro">
+          Konsultasi awal gratis untuk memastikan estimasi pengerjaan dan kecocokan solusi.
+        </p>
+
+        <form id="jasa-form" data-wa-number={WHATSAPP_NUMBER}>
+          <div class="grid grid-2 form-row">
+            <div class="form-group">
+              <label class="form-label" for="jasa-name">Nama *</label>
+              <input
+                id="jasa-name"
+                name="name"
+                type="text"
+                class="form-control"
+                placeholder="Contoh: Budi"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="jasa-service">Jenis Layanan *</label>
+              <select id="jasa-service" name="service" class="form-control" required>
+                {
+                  serviceOptions.map((option) => (
+                    <option value={option.value}>{option.label}</option>
+                  ))
+                }
+              </select>
+            </div>
+          </div>
+
+          <!-- Field khusus servis HP / laptop -->
+          <div data-field-group="device" class="grid grid-2 form-row">
+            <div class="form-group">
+              <label class="form-label" for="jasa-device">Merek &amp; Tipe Perangkat</label>
+              <input
+                id="jasa-device"
+                name="device"
+                type="text"
+                class="form-control"
+                placeholder="Contoh: Redmi Note 11 / Asus VivoBook"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="jasa-method">Rencana Pengerjaan</label>
+              <select id="jasa-method" name="method" class="form-control">
+                <option value="Tanya & konsultasi dulu">Tanya &amp; konsultasi dulu</option>
+                <option value="Antar ke konter">Antar ke konter</option>
+                <option value="Konsultasi online / remote">Konsultasi online / remote</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Field khusus web / sistem -->
+          <div data-field-group="web" class="grid grid-2 form-row" hidden>
+            <div class="form-group">
+              <label class="form-label" for="jasa-org">Nama Usaha / Organisasi</label>
+              <input
+                id="jasa-org"
+                name="org"
+                type="text"
+                class="form-control"
+                placeholder="Contoh: Konter / Masjid / Komunitas"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="jasa-reference">Referensi dari Katalog</label>
+              <select id="jasa-reference" name="reference" class="form-control">
+                {
+                  referenceOptions.map((ref) => (
+                    <option value={ref}>{ref}</option>
+                  ))
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="jasa-notes">Detail Keluhan / Kebutuhan *</label>
+            <textarea
+              id="jasa-notes"
+              name="notes"
+              class="form-control"
+              placeholder="Ceritakan singkat kendala perangkat, pesan error yang muncul, atau fitur yang diinginkan..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="preview-box">
+            <div class="preview-head">
+              <span class="preview-label">Pratinjau Pesan WhatsApp</span>
+              <span class="subtle">Otomatis diperbarui</span>
+            </div>
+            <pre id="wa-preview" class="wa-preview"></pre>
+          </div>
+
+          <div id="form-feedback" class="form-feedback" role="status" aria-live="polite" hidden></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-whatsapp">
+              Kirim ke WhatsApp ↗
+            </button>
+            <button id="copy-draft" type="button" class="btn btn-outline">
+              Salin Draf Pesan
+            </button>
+            <button id="reset-form" type="button" class="btn btn-outline btn-sm reset-btn">
+              Reset
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sidebar Info -->
+      <aside class="sidebar-stack">
+        <div class="card">
+          <h3>Alur Konsultasi</h3>
+          <ol class="flow-list">
+            <li>
+              <strong>Pilih layanan &amp; isi detail</strong>
+              <span class="subtle">Tulis tipe perangkat atau gambaran sistem yang dibutuhkan.</span>
+            </li>
+            <li>
+              <strong>Cek draf pesan</strong>
+              <span class="subtle">Pratinjau otomatis memastikan info penting sudah ikut terkirim.</span>
+            </li>
+            <li>
+              <strong>Lanjut diskusi di WhatsApp</strong>
+              <span class="subtle">Dapatkan estimasi waktu, biaya, dan langkah pengerjaan berikutnya.</span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Fokus Layanan</h3>
+          <ul class="service-bullets">
+            <li>Software HP Android (optimasi, flashing, pemulihan sistem)</li>
+            <li>Instal ulang Windows, driver, dan perawatan software laptop</li>
+            <li>Website statis ringan berbasis Astro (tanpa biaya server mahal)</li>
+            <li>Integrasi Google Sheets untuk cek status, kas, maupun katalog</li>
+          </ul>
+          <a class="btn btn-outline btn-sm" href="/proyek/">Lihat Contoh Proyek →</a>
+        </div>
+
+        <div class="card cek-servis-card">
+          <span class="badge badge-accent">Sudah Menitipkan Unit?</span>
+          <h3>Cek Progres Servis</h3>
+          <p class="subtle">
+            Jika perangkat sedang dikerjakan, pantau status pengerjaan secara langsung lewat
+            nomor resi Anda.
+          </p>
+          <a
+            class="btn btn-dark btn-sm"
+            href="https://zaycomcell.com/cek-servis/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Buka Cek Servis ↗
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: 2.5rem 2rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-head h1 {
+    margin-top: 0.75rem;
+  }
+
+  .section-tight {
+    padding-block: 2.25rem 2.75rem;
+  }
+
+  .jasa-layout {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .jasa-layout {
+      grid-template-columns: 1.45fr 1fr;
+    }
+  }
+
+  .form-card h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.35rem;
+  }
+
+  .form-intro {
+    margin-bottom: 1.35rem;
+  }
+
+  .form-row {
+    gap: 0 1rem;
+  }
+
+  [data-field-group][hidden] {
+    display: none;
+  }
+
+  .preview-box {
+    margin-top: 0.4rem;
+    margin-bottom: 1.15rem;
+    padding: 0.95rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
+  }
+
+  .preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .preview-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-subtle);
+  }
+
+  .wa-preview {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: 0.8rem 0.9rem;
+  }
+
+  .form-feedback {
+    margin-bottom: 1rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .form-feedback[hidden] {
+    display: none;
+  }
+
+  .form-feedback.is-success {
+    background: var(--color-wa-soft);
+    color: var(--color-wa-hover);
+    border: 1px solid #bbf7d0;
+  }
+
+  .form-feedback.is-warn {
+    background: var(--color-warn-soft);
+    color: var(--color-warn-text);
+    border: 1px solid #fde68a;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .reset-btn {
+    margin-left: auto;
+  }
+
+  .sidebar-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .sidebar-stack h3 {
+    margin: 0;
+  }
+
+  .flow-list {
+    margin: 0.25rem 0 0;
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .flow-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    color: var(--color-text);
+    font-size: 0.94rem;
+  }
+
+  .service-bullets {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.92rem;
+    color: var(--color-text-muted);
+  }
+
+  .cek-servis-card {
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+    border-color: #bfdbfe;
+    align-items: flex-start;
+  }
+</style>
+
+<script>
+  const form = document.getElementById('jasa-form') as HTMLFormElement | null;
+  const nameInput = document.getElementById('jasa-name') as HTMLInputElement | null;
+  const serviceSelect = document.getElementById('jasa-service') as HTMLSelectElement | null;
+  const deviceInput = document.getElementById('jasa-device') as HTMLInputElement | null;
+  const methodSelect = document.getElementById('jasa-method') as HTMLSelectElement | null;
+  const orgInput = document.getElementById('jasa-org') as HTMLInputElement | null;
+  const referenceSelect = document.getElementById('jasa-reference') as HTMLSelectElement | null;
+  const notesInput = document.getElementById('jasa-notes') as HTMLTextAreaElement | null;
+  const previewEl = document.getElementById('wa-preview');
+  const feedbackEl = document.getElementById('form-feedback');
+  const copyBtn = document.getElementById('copy-draft');
+  const resetBtn = document.getElementById('reset-form');
+
+  const deviceGroup = document.querySelector<HTMLElement>('[data-field-group="device"]');
+  const webGroup = document.querySelector<HTMLElement>('[data-field-group="web"]');
+
+  const waNumber = form?.dataset.waNumber?.trim() ?? '';
+  const isDeviceService = (value: string) =>
+    value === 'servis-hp' || value === 'servis-laptop';
+  const isWebService = (value: string) =>
+    value === 'web-profil' || value === 'sistem-sheets' || value === 'aplikasi-kasir';
+
+  const placeholderByService: Record<string, string> = {
+    'servis-hp': 'Contoh: Setelah reset HP tertahan di verifikasi akun Google, atau butuh flashing ulang...',
+    'servis-laptop': 'Contoh: Laptop lemot, mau instal ulang Windows + driver dan backup file penting...',
+    'web-profil': 'Contoh: Butuh website profil dengan halaman tentang kami, galeri, dan tombol kontak WA...',
+    'sistem-sheets': 'Contoh: Mau halaman cek status atau laporan kas yang datanya bisa diedit dari Google Sheets...',
+    'aplikasi-kasir': 'Contoh: Butuh aplikasi kasir sederhana untuk mencatat transaksi harian dan cetak nota...',
+    lainnya: 'Ceritakan singkat kebutuhan atau pertanyaan Anda...',
+  };
+
+  const showFeedback = (message: string, variant: 'is-success' | 'is-warn') => {
+    if (!feedbackEl) return;
+    feedbackEl.textContent = message;
+    feedbackEl.classList.remove('is-success', 'is-warn');
+    feedbackEl.classList.add(variant);
+    feedbackEl.hidden = false;
+  };
+
+  const hideFeedback = () => {
+    if (!feedbackEl) return;
+    feedbackEl.hidden = true;
+    feedbackEl.textContent = '';
+  };
+
+  const toggleFieldGroups = () => {
+    const selected = serviceSelect?.value ?? 'servis-hp';
+    if (deviceGroup) deviceGroup.hidden = !isDeviceService(selected);
+    if (webGroup) webGroup.hidden = !isWebService(selected);
+
+    if (notesInput) {
+      notesInput.placeholder =
+        placeholderByService[selected] ?? placeholderByService.lainnya;
+    }
+  };
+
+  const buildMessage = (): string => {
+    const name = nameInput?.value.trim() || '[Nama]';
+    const serviceValue = serviceSelect?.value ?? 'lainnya';
+    const serviceLabel =
+      serviceSelect?.selectedOptions[0]?.textContent?.trim() ?? 'Konsultasi';
+    const notes = notesInput?.value.trim() || '[Detail kebutuhan/keluhan]';
+
+    const lines: string[] = [
+      'Halo Zaycomcell, saya ingin berkonsultasi via zaycomcell.web.id.',
+      '',
+      `Nama: ${name}`,
+      `Layanan: ${serviceLabel}`,
+    ];
+
+    if (isDeviceService(serviceValue)) {
+      const device = deviceInput?.value.trim();
+      const method = methodSelect?.value.trim();
+      if (device) lines.push(`Perangkat: ${device}`);
+      if (method) lines.push(`Rencana pengerjaan: ${method}`);
+    } else if (isWebService(serviceValue)) {
+      const org = orgInput?.value.trim();
+      const ref = referenceSelect?.value.trim();
+      if (org) lines.push(`Usaha / Organisasi: ${org}`);
+      if (ref && ref !== 'Belum ada referensi khusus') {
+        lines.push(`Referensi katalog: ${ref}`);
+      }
+    }
+
+    lines.push(`Detail: ${notes}`);
+    lines.push('');
+    lines.push('Mohon info estimasi & langkah selanjutnya. Terima kasih.');
+
+    return lines.join('\n');
+  };
+
+  const updatePreview = () => {
+    toggleFieldGroups();
+    if (previewEl) {
+      previewEl.textContent = buildMessage();
+    }
+  };
+
+  const copyText = async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback textarea
+    }
+
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return copied;
+    } catch {
+      return false;
+    }
+  };
+
+  // Baca pilihan awal layanan dari query string (?layanan=web-profil, dll.)
+  const initialService = new URLSearchParams(window.location.search).get('layanan');
+  if (
+    serviceSelect &&
+    initialService &&
+    Array.from(serviceSelect.options).some((opt) => opt.value === initialService)
+  ) {
+    serviceSelect.value = initialService;
+  }
+
+  form?.addEventListener('input', () => {
+    hideFeedback();
+    updatePreview();
+  });
+
+  serviceSelect?.addEventListener('change', () => {
+    hideFeedback();
+    updatePreview();
+  });
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const isPlaceholder =
+      !waNumber || /x/i.test(waNumber) || !/^\d{9,15}$/.test(waNumber);
+
+    if (isPlaceholder) {
+      showFeedback(
+        'Nomor WhatsApp di src/data/projects.ts (WHATSAPP_NUMBER) belum diisi nomor aktif. Ganti dulu dengan nomor format 628..., atau pakai tombol "Salin Draf Pesan" sementara.',
+        'is-warn'
+      );
+      return;
+    }
+
+    const message = buildMessage();
+    const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    showFeedback(
+      'Draf pesan sudah disiapkan dan WhatsApp dibuka di tab baru.',
+      'is-success'
+    );
+  });
+
+  copyBtn?.addEventListener('click', async () => {
+    const ok = await copyText(buildMessage());
+    if (ok) {
+      showFeedback('Draf pesan berhasil disalin ke clipboard.', 'is-success');
+    } else {
+      showFeedback('Gagal menyalin otomatis. Silakan blok teks pratinjau secara manual.', 'is-warn');
+    }
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    form?.reset();
+    hideFeedback();
+    updatePreview();
+  });
+
+  updatePreview();
+</script>

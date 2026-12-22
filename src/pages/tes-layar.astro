@@ -1,0 +1,1045 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+interface ColorSlide {
+  name: string;
+  hex: string;
+  tip: string;
+}
+
+const COLOR_SLIDES: ColorSlide[] = [
+  {
+    name: 'Putih',
+    hex: '#FFFFFF',
+    tip: 'Cek dead pixel hitam, whitespot, yellowing, atau shadow LCD.',
+  },
+  {
+    name: 'Hitam',
+    hex: '#000000',
+    tip: 'Cek backlight bleed, bocor cahaya di tepi, atau stuck pixel menyala.',
+  },
+  {
+    name: 'Merah',
+    hex: '#FF0000',
+    tip: 'Cek sub-pixel merah yang mati atau belang warna.',
+  },
+  {
+    name: 'Hijau',
+    hex: '#00FF00',
+    tip: 'Cek sub-pixel hijau dan garis halus vertikal/horizontal.',
+  },
+  {
+    name: 'Biru',
+    hex: '#0000FF',
+    tip: 'Cek sub-pixel biru yang redup atau mati.',
+  },
+  {
+    name: 'Kuning',
+    hex: '#FFFF00',
+    tip: 'Cek keseragaman warna gabungan merah dan hijau.',
+  },
+  {
+    name: 'Cyan',
+    hex: '#00FFFF',
+    tip: 'Cek keseragaman warna gabungan hijau dan biru.',
+  },
+  {
+    name: 'Magenta',
+    hex: '#FF00FF',
+    tip: 'Cek keseragaman warna gabungan merah dan biru.',
+  },
+  {
+    name: 'Abu-abu 50%',
+    hex: '#808080',
+    tip: 'Paling sensitif untuk mendeteksi burn-in layar OLED/AMOLED.',
+  },
+  {
+    name: 'Abu-abu Gelap',
+    hex: '#202020',
+    tip: 'Cek green tint atau shadow tipis saat kecerahan layar rendah.',
+  },
+];
+---
+
+<Layout
+  title="Tes Layar, Dead Pixel & Touchscreen Online — Zaycomcell Hub"
+  description="Alat interaktif gratis di browser untuk cek dead pixel, burn-in, shadow LCD, dead zone touchscreen, multi-touch, dan ghost touch di HP maupun laptop."
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="badge badge-accent">Alat Interaktif Browser · HP &amp; Laptop</span>
+      <h1>Tes Layar, Dead Pixel &amp; Touchscreen</h1>
+      <p class="section-lead">
+        Cek kondisi layar HP atau laptop langsung dari browser tanpa instal aplikasi. Naikan
+        kecerahan layar sebelum pengujian agar bercak, shadow, atau piksel mati lebih jelas
+        terlihat.
+      </p>
+
+      <div class="head-actions">
+        <button id="start-color-hero" type="button" class="btn btn-primary btn-sm">
+          Mulai Tes Warna Fullscreen
+        </button>
+        <button id="start-touch-hero" type="button" class="btn btn-dark btn-sm">
+          Mulai Tes Sentuh / Grid
+        </button>
+        <a class="btn btn-outline btn-sm" href="/tools/">← Kembali ke Cheat Sheet</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Info Layar Perangkat -->
+  <section class="section section-tight">
+    <div class="container">
+      <div class="spec-strip" aria-label="Informasi layar perangkat saat ini">
+        <div class="spec-item">
+          <span class="spec-item-label">Resolusi Layar</span>
+          <strong id="spec-resolution" class="spec-item-value">—</strong>
+        </div>
+        <div class="spec-item">
+          <span class="spec-item-label">Area Viewport</span>
+          <strong id="spec-viewport" class="spec-item-value">—</strong>
+        </div>
+        <div class="spec-item">
+          <span class="spec-item-label">Rasio Piksel (DPR)</span>
+          <strong id="spec-dpr" class="spec-item-value">—</strong>
+        </div>
+        <div class="spec-item">
+          <span class="spec-item-label">Kedalaman Warna &amp; Arah</span>
+          <strong id="spec-depth" class="spec-item-value">—</strong>
+        </div>
+      </div>
+
+      <!-- Dua Kartu Alat Utama -->
+      <div class="grid grid-2 tool-launcher-grid">
+        <!-- Kartu 1: Tes Dead Pixel -->
+        <article class="card launcher-card">
+          <span class="badge badge-accent">Mode Fullscreen · 10 Warna</span>
+          <h2>Tes Dead Pixel, Shadow &amp; Burn-In</h2>
+          <p class="muted">
+            Klik salah satu warna di bawah atau tekan tombol mulai untuk memenuhi seluruh layar.
+            Ketuk layar untuk berpindah warna (di laptop bisa pakai tombol panah, Spasi, atau Esc).
+          </p>
+
+          <div class="swatch-grid" role="group" aria-label="Pilih warna awal tes layar">
+            {
+              COLOR_SLIDES.map((slide, index) => (
+                <button
+                  type="button"
+                  class="swatch-btn"
+                  data-start-color={index}
+                  title={`Mulai dari warna ${slide.name}`}
+                >
+                  <span
+                    class="swatch-dot"
+                    style={`background-color: ${slide.hex};`}
+                    aria-hidden="true"
+                  ></span>
+                  <span class="swatch-name">{slide.name}</span>
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="card-footer">
+            <button id="start-color-btn" type="button" class="btn btn-primary">
+              Buka Tes Warna Fullscreen
+            </button>
+          </div>
+        </article>
+
+        <!-- Kartu 2: Tes Touchscreen -->
+        <article class="card launcher-card">
+          <span class="badge badge-success">Grid Interaktif · Multi-Touch</span>
+          <h2>Tes Touchscreen &amp; Ghost Touch</h2>
+          <p class="muted">
+            Usap jari (atau seret kursor di laptop) melewati seluruh kotak grid sampai berubah
+            hijau. Bila ada jalur kotak yang tidak bisa tersentuh, kemungkinan area digitizer di
+            bagian tersebut bermasalah.
+          </p>
+
+          <ul class="feature-list">
+            <li><strong>Cek dead zone:</strong> kotak yang terlewat tetap gelap agar mudah terlihat.</li>
+            <li><strong>Cek multi-touch:</strong> pantau jumlah jari aktif sekaligus dan skor maksimum.</li>
+            <li><strong>Cek ghost touch:</strong> diamkan layar tanpa disentuh—jika muncul titik/garis sendiri, ada indikasi sentuhan liar.</li>
+            <li><strong>Anti terhalang:</strong> tombol toolbar bisa dipindah antara atas dan bawah.</li>
+          </ul>
+
+          <div class="card-footer">
+            <button id="start-touch-btn" type="button" class="btn btn-dark">
+              Buka Tes Touchscreen Grid
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panduan Pengecekan Singkat -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Panduan Membaca Hasil Tes</h2>
+        <p class="section-lead">
+          Catatan ringkas agar tidak salah membedakan cacat panel layar, noda pelindung, dan
+          gangguan sensor sentuh.
+        </p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card guide-card">
+          <h3>Dead Pixel vs Stuck Pixel</h3>
+          <p class="muted">
+            <strong>Dead pixel</strong> tampak sebagai titik hitam permanen pada semua warna terang
+            (terutama putih, merah, hijau, dan biru). <strong>Stuck pixel</strong> tetap menyala
+            satu warna (merah, hijau, atau biru) terutama saat latar layar berwarna hitam.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Burn-In, Shadow &amp; Backlight Bleed</h3>
+          <p class="muted">
+            Bayangan ikon baterai atau tombol navigasi di warna <strong>Abu-abu 50%</strong>
+            menandakan <em>burn-in</em> pada panel OLED/AMOLED. Pada panel IPS/LCD, cahaya terang
+            merembes di pinggir layar hitam disebut <em>backlight bleed</em>.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Sebelum Menilai Layar Rusak</h3>
+          <p class="muted">
+            Bersihkan debu di permukaan layar dan periksa apakah bercak atau garis sentuh putus
+            disebabkan oleh <em>tempered glass</em> retak, terlalu tebal, atau casing yang menekan
+            tepi layar.
+          </p>
+        </article>
+
+        <article class="card guide-card help-card">
+          <h3>Butuh Konsultasi Hasil Tes?</h3>
+          <p class="muted">
+            Jika ditemukan garis layar, ghost touch, atau area mati yang mengganggu pemakaian,
+            kirim detail tipe perangkat lewat halaman Jasa.
+          </p>
+          <a class="btn btn-primary btn-sm" href="/jasa/?layanan=servis-hp">
+            Konsultasi Servis HP
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Overlay Fullscreen 1: Tes Warna / Dead Pixel -->
+  <div
+    id="color-overlay"
+    class="fs-overlay color-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Mode tes warna layar penuh"
+    data-colors={JSON.stringify(COLOR_SLIDES)}
+    hidden
+  >
+    <p id="color-hide-hint" class="color-hide-hint" hidden>
+      Ketuk layar untuk memunculkan tombol kembali
+    </p>
+
+    <div id="color-bar" class="floating-bar color-bar">
+      <div class="color-meta">
+        <div class="color-meta-top">
+          <strong id="color-name">Putih</strong>
+          <span id="color-counter" class="pill-counter">1 / 10</span>
+        </div>
+        <span id="color-tip" class="color-tip"></span>
+      </div>
+
+      <div class="bar-buttons">
+        <button id="color-prev" type="button" class="fs-btn" aria-label="Warna sebelumnya">
+          ‹
+        </button>
+        <button id="color-next" type="button" class="fs-btn" aria-label="Warna berikutnya">
+          ›
+        </button>
+        <button id="color-hide-ui" type="button" class="fs-btn">
+          Sembunyikan
+        </button>
+        <button id="color-exit" type="button" class="fs-btn fs-btn-danger">
+          Keluar ×
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay Fullscreen 2: Tes Touchscreen Grid -->
+  <div
+    id="touch-overlay"
+    class="fs-overlay touch-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Mode tes layar sentuh"
+    hidden
+  >
+    <canvas id="grid-canvas" class="layer-canvas grid-canvas" aria-hidden="true"></canvas>
+    <canvas id="trail-canvas" class="layer-canvas trail-canvas"></canvas>
+
+    <div id="touch-bar" class="floating-bar touch-bar pos-bottom">
+      <div class="touch-stats">
+        <span id="touch-progress" class="pill-counter">Kotak: 0 / 0</span>
+        <span id="touch-active" class="pill-counter">Jari: 0 (Maks 0)</span>
+      </div>
+
+      <div class="bar-buttons">
+        <button id="touch-move" type="button" class="fs-btn">
+          Pindah ▲
+        </button>
+        <button id="touch-reset" type="button" class="fs-btn">
+          Reset
+        </button>
+        <button id="touch-exit" type="button" class="fs-btn fs-btn-danger">
+          Keluar ×
+        </button>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: 2.35rem 1.9rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-head h1 {
+    margin-top: 0.7rem;
+  }
+
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.2rem;
+  }
+
+  .section-tight {
+    padding-block: 2rem 2.75rem;
+  }
+
+  .section-alt {
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-border);
+  }
+
+  .spec-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .spec-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .spec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .spec-item-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+  }
+
+  .spec-item-value {
+    font-family: var(--font-mono);
+    font-size: 0.98rem;
+    color: var(--color-text);
+  }
+
+  .tool-launcher-grid {
+    align-items: stretch;
+  }
+
+  .launcher-card {
+    gap: 0.8rem;
+    padding: 1.45rem;
+  }
+
+  .launcher-card h2 {
+    margin: 0;
+    font-size: 1.32rem;
+  }
+
+  .launcher-card p {
+    margin: 0;
+    font-size: 0.94rem;
+  }
+
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.2rem;
+  }
+
+  @media (min-width: 480px) {
+    .swatch-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .swatch-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.52rem 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--transition), background-color var(--transition);
+  }
+
+  .swatch-btn:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+
+  .swatch-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1px solid rgba(15, 23, 42, 0.22);
+    flex-shrink: 0;
+  }
+
+  .swatch-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .feature-list {
+    margin: 0.15rem 0 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+    line-height: 1.48;
+    color: var(--color-text-muted);
+  }
+
+  .guide-card {
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .guide-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .guide-card p {
+    margin: 0;
+    font-size: 0.93rem;
+  }
+
+  .help-card {
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+    border-color: #bfdbfe;
+  }
+
+  /* Overlay Fullscreen */
+  .fs-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .fs-overlay[hidden] {
+    display: none;
+  }
+
+  .color-overlay {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .touch-overlay {
+    background: #0f172a;
+    touch-action: none;
+  }
+
+  .layer-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .grid-canvas {
+    pointer-events: none;
+  }
+
+  .trail-canvas {
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .floating-bar {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10000;
+    width: min(calc(100vw - 1.25rem), 560px);
+    padding: 0.7rem 0.85rem;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    cursor: default;
+  }
+
+  .floating-bar[hidden] {
+    display: none;
+  }
+
+  .color-bar {
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .touch-bar.pos-bottom {
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .touch-bar.pos-top {
+    top: max(14px, env(safe-area-inset-top));
+  }
+
+  .color-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+  }
+
+  .color-meta-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .color-tip {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .touch-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+
+  .pill-counter {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.14);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .pill-counter.is-complete {
+    background: #16a34a;
+  }
+
+  .bar-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .fs-btn {
+    flex: 1 1 auto;
+    min-height: 36px;
+    padding: 0.4rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .fs-btn:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .fs-btn-danger {
+    background: rgba(220, 38, 38, 0.85);
+    border-color: rgba(254, 202, 202, 0.45);
+  }
+
+  .fs-btn-danger:hover {
+    background: rgb(185, 28, 28);
+  }
+
+  .color-hide-hint {
+    position: fixed;
+    top: max(18px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-full);
+    background: rgba(15, 23, 42, 0.82);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .color-hide-hint[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  interface ColorSlide {
+    name: string;
+    hex: string;
+    tip: string;
+  }
+
+  interface PointerPos {
+    x: number;
+    y: number;
+  }
+
+  // --- 1. Info Layar Perangkat ---
+  const resEl = document.getElementById('spec-resolution');
+  const vpEl = document.getElementById('spec-viewport');
+  const dprEl = document.getElementById('spec-dpr');
+  const depthEl = document.getElementById('spec-depth');
+
+  const updateScreenInfo = () => {
+    const dpr = window.devicePixelRatio || 1;
+    const isPortrait = window.innerHeight >= window.innerWidth;
+    if (resEl) resEl.textContent = `${window.screen.width} × ${window.screen.height} px`;
+    if (vpEl) vpEl.textContent = `${window.innerWidth} × ${window.innerHeight} px`;
+    if (dprEl) dprEl.textContent = `${Number(dpr.toFixed(2))}x`;
+    if (depthEl) {
+      depthEl.textContent = `${window.screen.colorDepth}-bit · ${isPortrait ? 'Potret' : 'Lanskap'}`;
+    }
+  };
+
+  updateScreenInfo();
+  window.addEventListener('resize', updateScreenInfo);
+
+  // --- Helper Fullscreen ---
+  let enteredNativeFs = false;
+
+  const tryEnterFullscreen = () => {
+    const root = document.documentElement;
+    if (typeof root.requestFullscreen === 'function' && !document.fullscreenElement) {
+      root
+        .requestFullscreen()
+        .then(() => {
+          enteredNativeFs = true;
+        })
+        .catch(() => {
+          // Di sebagian browser mobile API fullscreen dibatasi; overlay fixed tetap penuh.
+        });
+    }
+  };
+
+  const tryExitFullscreen = () => {
+    enteredNativeFs = false;
+    if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+      document.exitFullscreen().catch(() => {});
+    }
+  };
+
+  // --- 2. Tes Warna / Dead Pixel ---
+  const colorOverlay = document.getElementById('color-overlay');
+  const colorBar = document.getElementById('color-bar');
+  const colorNameEl = document.getElementById('color-name');
+  const colorCounterEl = document.getElementById('color-counter');
+  const colorTipEl = document.getElementById('color-tip');
+  const colorHideHint = document.getElementById('color-hide-hint');
+  const colorPrevBtn = document.getElementById('color-prev');
+  const colorNextBtn = document.getElementById('color-next');
+  const colorHideBtn = document.getElementById('color-hide-ui');
+  const colorExitBtn = document.getElementById('color-exit');
+
+  const rawColors = colorOverlay?.dataset.colors ?? '[]';
+  let colorSlides: ColorSlide[] = [];
+  try {
+    colorSlides = JSON.parse(rawColors) as ColorSlide[];
+  } catch {
+    colorSlides = [];
+  }
+
+  let currentColorIndex = 0;
+  let hintTimer: number | undefined;
+
+  const renderColor = () => {
+    if (!colorOverlay || colorSlides.length === 0) return;
+    const slide = colorSlides[currentColorIndex];
+    colorOverlay.style.backgroundColor = slide.hex;
+    if (colorNameEl) colorNameEl.textContent = slide.name;
+    if (colorCounterEl) {
+      colorCounterEl.textContent = `${currentColorIndex + 1} / ${colorSlides.length}`;
+    }
+    if (colorTipEl) colorTipEl.textContent = slide.tip;
+  };
+
+  const clearHideHint = () => {
+    if (hintTimer) {
+      window.clearTimeout(hintTimer);
+      hintTimer = undefined;
+    }
+    if (colorHideHint) colorHideHint.hidden = true;
+  };
+
+  const openColorTest = (startIndex = 0) => {
+    if (!colorOverlay || colorSlides.length === 0) return;
+    currentColorIndex = Math.max(0, Math.min(startIndex, colorSlides.length - 1));
+    if (colorBar) colorBar.hidden = false;
+    clearHideHint();
+    renderColor();
+    colorOverlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    tryEnterFullscreen();
+  };
+
+  const closeColorTest = (skipFsExit = false) => {
+    if (!colorOverlay || colorOverlay.hidden) return;
+    colorOverlay.hidden = true;
+    clearHideHint();
+    document.body.style.overflow = '';
+    if (!skipFsExit) tryExitFullscreen();
+  };
+
+  const stepColor = (delta: number) => {
+    if (colorSlides.length === 0) return;
+    currentColorIndex =
+      (currentColorIndex + delta + colorSlides.length) % colorSlides.length;
+    renderColor();
+  };
+
+  document.getElementById('start-color-hero')?.addEventListener('click', () => openColorTest(0));
+  document.getElementById('start-color-btn')?.addEventListener('click', () => openColorTest(0));
+  document.querySelectorAll<HTMLButtonElement>('[data-start-color]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.startColor ?? '0');
+      openColorTest(Number.isNaN(idx) ? 0 : idx);
+    });
+  });
+
+  colorBar?.addEventListener('click', (event) => {
+    event.stopPropagation();
+  });
+
+  colorOverlay?.addEventListener('click', () => {
+    if (colorBar?.hidden) {
+      colorBar.hidden = false;
+      clearHideHint();
+    } else {
+      stepColor(1);
+    }
+  });
+
+  colorPrevBtn?.addEventListener('click', () => stepColor(-1));
+  colorNextBtn?.addEventListener('click', () => stepColor(1));
+  colorExitBtn?.addEventListener('click', () => closeColorTest());
+  colorHideBtn?.addEventListener('click', () => {
+    if (colorBar) colorBar.hidden = true;
+    clearHideHint();
+    if (colorHideHint) {
+      colorHideHint.hidden = false;
+      hintTimer = window.setTimeout(() => {
+        if (colorHideHint) colorHideHint.hidden = true;
+      }, 1800);
+    }
+  });
+
+  // --- 3. Tes Touchscreen Grid & Multi-Touch ---
+  const touchOverlay = document.getElementById('touch-overlay');
+  const gridCanvas = document.getElementById('grid-canvas') as HTMLCanvasElement | null;
+  const trailCanvas = document.getElementById('trail-canvas') as HTMLCanvasElement | null;
+  const touchBar = document.getElementById('touch-bar');
+  const touchProgressEl = document.getElementById('touch-progress');
+  const touchActiveEl = document.getElementById('touch-active');
+  const touchMoveBtn = document.getElementById('touch-move');
+  const touchResetBtn = document.getElementById('touch-reset');
+  const touchExitBtn = document.getElementById('touch-exit');
+
+  const gridCtx = gridCanvas?.getContext('2d') ?? null;
+  const trailCtx = trailCanvas?.getContext('2d') ?? null;
+
+  let viewW = 0;
+  let viewH = 0;
+  let cols = 0;
+  let rows = 0;
+  let cellW = 0;
+  let cellH = 0;
+  let touchedCells = new Uint8Array(0);
+  let touchedCount = 0;
+  let maxTouches = 0;
+  const activePointers = new Map<number, PointerPos>();
+
+  const updateTouchStats = () => {
+    const total = cols * rows;
+    if (touchProgressEl) {
+      const isDone = total > 0 && touchedCount >= total;
+      touchProgressEl.textContent = isDone
+        ? `Semua tersentuh ✓ (${touchedCount}/${total})`
+        : `Kotak: ${touchedCount} / ${total}`;
+      touchProgressEl.classList.toggle('is-complete', isDone);
+    }
+    if (touchActiveEl) {
+      touchActiveEl.textContent = `Jari: ${activePointers.size} (Maks ${maxTouches})`;
+    }
+  };
+
+  const drawSingleCell = (col: number, row: number, isTouched: boolean) => {
+    if (!gridCtx) return;
+    const x = col * cellW;
+    const y = row * cellH;
+    gridCtx.fillStyle = isTouched ? '#16a34a' : '#0f172a';
+    gridCtx.fillRect(x, y, cellW, cellH);
+    gridCtx.strokeStyle = isTouched ? '#4ade80' : '#334155';
+    gridCtx.lineWidth = 1;
+    gridCtx.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+  };
+
+  const initGrid = () => {
+    if (!gridCanvas || !trailCanvas || !gridCtx || !trailCtx) return;
+    const dpr = window.devicePixelRatio || 1;
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+
+    [gridCanvas, trailCanvas].forEach((canvas) => {
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      canvas.style.width = `${viewW}px`;
+      canvas.style.height = `${viewH}px`;
+    });
+
+    gridCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    trailCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    trailCtx.clearRect(0, 0, viewW, viewH);
+
+    const targetCellSize = viewW < 640 ? 52 : 64;
+    cols = Math.max(4, Math.floor(viewW / targetCellSize));
+    cellW = viewW / cols;
+    rows = Math.max(6, Math.round(viewH / cellW));
+    cellH = viewH / rows;
+
+    touchedCells = new Uint8Array(cols * rows);
+    touchedCount = 0;
+    maxTouches = 0;
+    activePointers.clear();
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        drawSingleCell(c, r, false);
+      }
+    }
+    updateTouchStats();
+  };
+
+  const markPoint = (x: number, y: number) => {
+    if (cols === 0 || rows === 0) return;
+    const col = Math.max(0, Math.min(cols - 1, Math.floor(x / cellW)));
+    const row = Math.max(0, Math.min(rows - 1, Math.floor(y / cellH)));
+    const index = row * cols + col;
+    if (touchedCells[index] === 0) {
+      touchedCells[index] = 1;
+      touchedCount++;
+      drawSingleCell(col, row, true);
+    }
+  };
+
+  const markSegment = (x0: number, y0: number, x1: number, y1: number) => {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const dist = Math.hypot(dx, dy);
+    const step = Math.max(6, Math.min(cellW, cellH) * 0.25);
+    const steps = Math.max(1, Math.ceil(dist / step));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      markPoint(x0 + dx * t, y0 + dy * t);
+    }
+    updateTouchStats();
+  };
+
+  const openTouchTest = () => {
+    if (!touchOverlay) return;
+    touchOverlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (touchBar) {
+      touchBar.classList.remove('pos-top');
+      touchBar.classList.add('pos-bottom');
+    }
+    if (touchMoveBtn) touchMoveBtn.textContent = 'Pindah ▲';
+    tryEnterFullscreen();
+    window.requestAnimationFrame(initGrid);
+  };
+
+  const closeTouchTest = (skipFsExit = false) => {
+    if (!touchOverlay || touchOverlay.hidden) return;
+    touchOverlay.hidden = true;
+    activePointers.clear();
+    document.body.style.overflow = '';
+    if (!skipFsExit) tryExitFullscreen();
+  };
+
+  trailCanvas?.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    try {
+      trailCanvas.setPointerCapture(event.pointerId);
+    } catch {
+      // Abaikan bila perangkat tidak mendukung pointer capture
+    }
+
+    const x = event.clientX;
+    const y = event.clientY;
+    activePointers.set(event.pointerId, { x, y });
+    if (activePointers.size > maxTouches) maxTouches = activePointers.size;
+
+    markPoint(x, y);
+    updateTouchStats();
+
+    if (trailCtx) {
+      trailCtx.fillStyle = '#ffffff';
+      trailCtx.beginPath();
+      trailCtx.arc(x, y, 4, 0, Math.PI * 2);
+      trailCtx.fill();
+    }
+  });
+
+  trailCanvas?.addEventListener('pointermove', (event) => {
+    const prev = activePointers.get(event.pointerId);
+    if (!prev) return;
+    event.preventDefault();
+
+    const x = event.clientX;
+    const y = event.clientY;
+    markSegment(prev.x, prev.y, x, y);
+
+    if (trailCtx) {
+      trailCtx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+      trailCtx.lineWidth = 3;
+      trailCtx.lineCap = 'round';
+      trailCtx.lineJoin = 'round';
+      trailCtx.beginPath();
+      trailCtx.moveTo(prev.x, prev.y);
+      trailCtx.lineTo(x, y);
+      trailCtx.stroke();
+    }
+
+    activePointers.set(event.pointerId, { x, y });
+  });
+
+  const handlePointerEnd = (event: PointerEvent) => {
+    if (activePointers.delete(event.pointerId)) {
+      updateTouchStats();
+    }
+  };
+
+  trailCanvas?.addEventListener('pointerup', handlePointerEnd);
+  trailCanvas?.addEventListener('pointercancel', handlePointerEnd);
+  window.addEventListener('blur', () => {
+    if (activePointers.size > 0) {
+      activePointers.clear();
+      updateTouchStats();
+    }
+  });
+
+  document.getElementById('start-touch-hero')?.addEventListener('click', openTouchTest);
+  document.getElementById('start-touch-btn')?.addEventListener('click', openTouchTest);
+  touchResetBtn?.addEventListener('click', initGrid);
+  touchExitBtn?.addEventListener('click', () => closeTouchTest());
+  touchMoveBtn?.addEventListener('click', () => {
+    if (!touchBar || !touchMoveBtn) return;
+    const isTop = touchBar.classList.toggle('pos-top');
+    touchBar.classList.toggle('pos-bottom', !isTop);
+    touchMoveBtn.textContent = isTop ? 'Pindah ▼' : 'Pindah ▲';
+  });
+
+  window.addEventListener('resize', () => {
+    if (touchOverlay && !touchOverlay.hidden) {
+      initGrid();
+    }
+  });
+
+  // --- 4. Kontrol Keyboard & Sinkronisasi Tombol Esc / Fullscreen ---
+  window.addEventListener('keydown', (event) => {
+    const colorOpen = Boolean(colorOverlay && !colorOverlay.hidden);
+    const touchOpen = Boolean(touchOverlay && !touchOverlay.hidden);
+    if (!colorOpen && !touchOpen) return;
+
+    if (event.key === 'Escape') {
+      if (colorOpen) closeColorTest();
+      if (touchOpen) closeTouchTest();
+      return;
+    }
+
+    if (colorOpen) {
+      if (event.key === 'ArrowRight' || event.key === ' ') {
+        event.preventDefault();
+        stepColor(1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        stepColor(-1);
+      }
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && enteredNativeFs) {
+      enteredNativeFs = false;
+      closeColorTest(true);
+      closeTouchTest(true);
+    }
+  });
+</script>

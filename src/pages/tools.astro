@@ -18,7 +18,7 @@ const totalCodes = BRAND_TOOLS.reduce(
 
 <Layout
   title="Mini-Tool, Tes Perangkat & Cheat Sheet Teknisi — Zaycomcell Hub"
-  description="Alat tes layar & dead pixel, tes keyboard online, contekan kombinasi tombol Recovery, Fastboot, Download Mode, kode dialer Android per merek, dan checklist instal ulang Windows."
+  description="Alat tes layar & dead pixel, tes keyboard online, tes speaker & mikrofon, contekan kombinasi tombol Recovery, Fastboot, Download Mode, kode dialer Android per merek, dan checklist instal ulang Windows."
 >
   <section class="page-head">
     <div class="container">
@@ -31,7 +31,7 @@ const totalCodes = BRAND_TOOLS.reduce(
       </p>
 
       <div class="summary-chips" aria-label="Ringkasan utilitas">
-        <span class="badge badge-accent">2 alat uji browser</span>
+        <span class="badge badge-accent">3 alat uji browser</span>
         <span class="badge">{BRAND_TOOLS.length} merek HP</span>
         <span class="badge badge-accent">{totalCodes} kode dialer</span>
         <span class="badge badge-success">{totalChecklistItems} poin checklist</span>
@@ -52,7 +52,7 @@ const totalCodes = BRAND_TOOLS.reduce(
         </p>
       </div>
 
-      <div class="grid grid-2">
+      <div class="grid interactive-grid">
         <article class="card card-interactive interactive-card interactive-card-primary">
           <div class="interactive-card-head">
             <span class="badge badge-accent">HP &amp; Laptop</span>
@@ -101,6 +101,31 @@ const totalCodes = BRAND_TOOLS.reduce(
           <div class="card-footer">
             <a class="btn btn-dark btn-sm" href="/tes-keyboard/">
               Buka Tes Keyboard →
+            </a>
+          </div>
+        </article>
+
+        <article class="card card-interactive interactive-card interactive-card-success">
+          <div class="interactive-card-head">
+            <span class="badge badge-accent">Audio &amp; Mic</span>
+            <span class="subtle">100% Lokal</span>
+          </div>
+
+          <h3>Tes Speaker &amp; Mikrofon</h3>
+          <p class="muted">
+            Uji pemisahan speaker kiri/kanan, <em>white noise</em> untuk cek suara sember, grafik
+            gelombang mikrofon, serta rekam putar ulang langsung di browser.
+          </p>
+
+          <div class="interactive-meta-tags">
+            <span class="meta-tag">Stereo L / R</span>
+            <span class="meta-tag">White Noise</span>
+            <span class="meta-tag">Rekam Lokal</span>
+          </div>
+
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="/tes-audio/">
+              Buka Tes Audio →
             </a>
           </div>
         </article>
@@ -420,6 +445,22 @@ const totalCodes = BRAND_TOOLS.reduce(
     border-bottom: 1px solid var(--color-border);
   }
 
+  .interactive-grid {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 720px) {
+    .interactive-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .interactive-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
   .interactive-card {
     gap: 0.7rem;
     padding: 1.35rem;
@@ -432,6 +473,10 @@ const totalCodes = BRAND_TOOLS.reduce(
 
   .interactive-card-dark {
     border-top-color: var(--color-dark);
+  }
+
+  .interactive-card-success {
+    border-top-color: var(--color-wa);
   }
 
   .interactive-card h3 {
@@ -990,7 +1035,7 @@ const totalCodes = BRAND_TOOLS.reduce(
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
-      // Abaikan jika storage diblokir
+      // Abaikan jika storage diblokir browser
     }
     updateProgress();
   });

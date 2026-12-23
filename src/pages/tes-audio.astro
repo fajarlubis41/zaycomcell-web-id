@@ -1,0 +1,1243 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+interface SoundMode {
+  value: string;
+  label: string;
+  tip: string;
+}
+
+const SOUND_MODES: SoundMode[] = [
+  {
+    value: '440',
+    label: 'Nada Jernih (440 Hz)',
+    tip: 'Nada standar untuk memastikan speaker kiri, kanan, atau earpiece berbunyi normal.',
+  },
+  {
+    value: '100',
+    label: 'Cek Bass / Getar (100 Hz)',
+    tip: 'Nada rendah untuk mengecek apakah membran speaker bergetar kasar atau sember.',
+  },
+  {
+    value: '1000',
+    label: 'Cek Mid / Earpiece (1 kHz)',
+    tip: 'Frekuensi suara vokal/telepon agar mudah didengar di earpiece HP maupun speaker kecil.',
+  },
+  {
+    value: '6000',
+    label: 'Cek Treble Tinggi (6 kHz)',
+    tip: 'Nada tinggi untuk mengecek kejernihan tweeter atau apakah suara terdengar terpendam.',
+  },
+  {
+    value: 'noise',
+    label: 'White Noise (Cek Sember)',
+    tip: 'Desisan rata di semua frekuensi—paling sensitif untuk mendeteksi suara pecah atau lubang tertutup debu.',
+  },
+  {
+    value: 'sweep',
+    label: 'Sapuan Frekuensi (80 Hz → 8 kHz)',
+    tip: 'Berjalan otomatis 6 detik dari rendah ke tinggi untuk mendengar apakah ada bunyi serak di rentang tertentu.',
+  },
+];
+---
+
+<Layout
+  title="Tes Speaker Stereo & Mikrofon Online — Zaycomcell Hub"
+  description="Alat interaktif gratis di browser untuk cek speaker kiri kanan, white noise speaker sember, waveform mikrofon, dan rekam putar ulang secara lokal."
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="badge badge-accent">Alat Interaktif Browser · 100% Lokal</span>
+      <h1>Tes Speaker &amp; Mikrofon Online</h1>
+      <p class="section-lead">
+        Uji pemisahan speaker kiri/kanan, deteksi suara sember, dan cek kepekaan mikrofon beserta
+        rekam putar ulang langsung dari browser tanpa mengunggah audio ke server.
+      </p>
+
+      <div class="head-actions">
+        <a class="btn btn-outline btn-sm" href="/tools/">← Kembali ke Cheat Sheet</a>
+        <a class="btn btn-outline btn-sm" href="/tes-layar/">Tes Layar →</a>
+        <a class="btn btn-outline btn-sm" href="/tes-keyboard/">Tes Keyboard →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel Dua Alat Utama -->
+  <section class="section section-tight">
+    <div class="container">
+      <div class="grid grid-2 audio-grid">
+        <!-- Kartu 1: Tes Speaker Stereo -->
+        <article class="card tool-panel">
+          <div class="panel-head">
+            <span class="badge badge-accent">Output Audio</span>
+            <span id="speaker-status" class="status-pill">Siap</span>
+          </div>
+
+          <h2>Tes Speaker Stereo</h2>
+          <p class="muted">
+            Pilih jenis suara dan atur volume secukupnya, lalu tekan tombol kanal untuk memastikan
+            keluaran suara jernih dan seimbang.
+          </p>
+
+          <!-- Indikator Visual L / R -->
+          <div class="lr-visual" aria-label="Indikator kanal aktif">
+            <div id="ind-left" class="lr-box">
+              <span class="lr-letter">L</span>
+              <span class="lr-text">Kiri</span>
+            </div>
+            <div id="ind-right" class="lr-box">
+              <span class="lr-letter">R</span>
+              <span class="lr-text">Kanan</span>
+            </div>
+          </div>
+
+          <!-- Pilih Mode Suara -->
+          <div class="field-block">
+            <label class="form-label" for="sound-mode">Jenis Suara Uji</label>
+            <select id="sound-mode" class="form-control">
+              {
+                SOUND_MODES.map((mode) => (
+                  <option value={mode.value}>{mode.label}</option>
+                ))
+              }
+            </select>
+            <p
+              id="sound-mode-tip"
+              class="field-tip"
+              data-tips={JSON.stringify(
+                Object.fromEntries(SOUND_MODES.map((m) => [m.value, m.tip]))
+              )}
+            >
+              {SOUND_MODES[0].tip}
+            </p>
+          </div>
+
+          <!-- Slider Volume Aman -->
+          <div class="field-block">
+            <div class="slider-head">
+              <label class="form-label" for="speaker-volume">Volume Uji</label>
+              <strong id="volume-value" class="mono-val">45%</strong>
+            </div>
+            <input
+              id="speaker-volume"
+              type="range"
+              min="5"
+              max="100"
+              step="5"
+              value="45"
+              class="volume-range"
+            />
+            <p id="volume-warning" class="volume-warn" hidden>
+              Perhatian: volume di atas 80%—jauhkan earphone atau kecilkan jika mulai sember.
+            </p>
+          </div>
+
+          <!-- Tombol Kontrol Kanal -->
+          <div class="channel-actions" role="group" aria-label="Pilih kanal speaker">
+            <button type="button" class="btn btn-primary btn-sm" data-channel="left">
+              Kiri (L)
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" data-channel="both">
+              Keduanya
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" data-channel="right">
+              Kanan (R)
+            </button>
+            <button type="button" class="btn btn-dark btn-sm" data-channel="auto">
+              Auto L → R
+            </button>
+            <button id="speaker-stop" type="button" class="btn btn-outline btn-sm" disabled>
+              Stop
+            </button>
+          </div>
+
+          <div id="speaker-error" class="inline-alert is-warn" role="alert" hidden></div>
+        </article>
+
+        <!-- Kartu 2: Tes Mikrofon & Rekam Putar Ulang -->
+        <article class="card tool-panel">
+          <div class="panel-head">
+            <span class="badge badge-success">Input Audio</span>
+            <span id="mic-status" class="status-pill">Nonaktif</span>
+          </div>
+
+          <h2>Tes Mikrofon &amp; Rekam</h2>
+          <p class="muted">
+            Aktifkan mikrofon untuk melihat grafik sinyal dan puncak suara. Mikrofon tidak diputar
+            langsung ke speaker agar tidak timbul dengung (<em>feedback</em>).
+          </p>
+
+          <!-- Pilihan Perangkat Input -->
+          <div class="field-block">
+            <label class="form-label" for="mic-select">Perangkat Mikrofon</label>
+            <select id="mic-select" class="form-control" disabled>
+              <option value="">Otomatis (Default perangkat)</option>
+            </select>
+          </div>
+
+          <!-- Canvas Waveform -->
+          <div class="wave-wrap">
+            <canvas id="mic-wave-canvas" class="wave-canvas" aria-label="Grafik gelombang suara mikrofon"></canvas>
+          </div>
+
+          <!-- Level Meter -->
+          <div class="meter-block">
+            <div class="slider-head">
+              <span class="meter-label">Level Input · <strong id="mic-level-label">Hening</strong></span>
+              <span id="mic-level-value" class="mono-val">0% (Maks 0%)</span>
+            </div>
+            <div class="meter-track" aria-hidden="true">
+              <div id="mic-meter-fill" class="meter-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Tombol Kontrol Mikrofon -->
+          <div class="channel-actions">
+            <button id="mic-start" type="button" class="btn btn-primary btn-sm">
+              Aktifkan Mikrofon
+            </button>
+            <button id="mic-record" type="button" class="btn btn-dark btn-sm">
+              Rekam (maks 15 dtk)
+            </button>
+            <button id="mic-stop" type="button" class="btn btn-outline btn-sm" disabled>
+              Matikan
+            </button>
+          </div>
+
+          <div id="mic-error" class="inline-alert is-warn" role="alert" hidden></div>
+
+          <!-- Kotak Putar Ulang Rekaman -->
+          <div id="playback-box" class="playback-box" hidden>
+            <div class="slider-head">
+              <strong class="playback-title">Hasil Rekaman (Lokal)</strong>
+              <span id="record-duration" class="subtle"></span>
+            </div>
+            <audio id="mic-playback" class="playback-audio" controls></audio>
+            <span class="subtle playback-note">
+              Tersimpan sementara di memori tab ini dan otomatis hilang saat halaman ditutup.
+            </span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panduan Singkat -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Panduan Membaca Hasil Tes Audio</h2>
+        <p class="section-lead">
+          Beberapa catatan praktis agar tidak salah membedakan kerusakan komponen audio, lubang
+          tertutup debu, atau pengaturan sistem.
+        </p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card guide-card">
+          <h3>Speaker Sember, Pecah, atau Kecil</h3>
+          <p class="muted">
+            Coba jalankan <strong>White Noise</strong> di volume 50–70%. Jika suara terasa mendem
+            atau berdengung, cek dulu apakah jaring speaker HP/laptop tertutup debu, cairan, atau
+            casing tebal sebelum menyimpulkan daun speaker robek.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Kiri &amp; Kanan Terdengar Sama di HP</h3>
+          <p class="muted">
+            Pada HP yang hanya memiliki satu speaker bawah (<em>mono</em>), kanal L dan R otomatis
+            keluar dari lubang yang sama—itu normal. Untuk menguji pemisahan stereo, gunakan
+            headset/earphone atau perangkat dengan speaker ganda.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Mikrofon Tidak Bergerak atau Minta Izin</h3>
+          <p class="muted">
+            Pastikan izin mikrofon untuk browser sudah berstatus <strong>Izinkan</strong> pada ikon
+            gembok/setelan di sebelah alamat web. Di laptop, cek juga tombol mute fisik
+            (<code>Fn</code> + mikrofon) atau pengaturan privasi mikrofon Windows.
+          </p>
+        </article>
+
+        <article class="card guide-card help-card">
+          <h3>Perlu Pengecekan Audio Perangkat?</h3>
+          <p class="muted">
+            Jika suara rekaman kresek, putus-putus, atau salah satu speaker mati total meski sudah
+            dicoba dengan perangkat lain, konsultasikan tipe HP/laptopnya lewat halaman Jasa.
+          </p>
+          <a class="btn btn-primary btn-sm" href="/jasa/?layanan=servis-hp">
+            Konsultasi Servis
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: 2.35rem 1.85rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-head h1 {
+    margin-top: 0.7rem;
+  }
+
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.15rem;
+  }
+
+  .section-tight {
+    padding-block: 2rem 2.75rem;
+  }
+
+  .section-alt {
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-border);
+  }
+
+  .audio-grid {
+    align-items: start;
+  }
+
+  .tool-panel {
+    gap: 0.9rem;
+    padding: 1.45rem;
+  }
+
+  .tool-panel h2 {
+    margin: 0;
+    font-size: 1.32rem;
+  }
+
+  .tool-panel > p {
+    margin: 0;
+    font-size: 0.94rem;
+  }
+
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.6rem;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+
+  .status-pill.is-live {
+    background: var(--color-primary-soft);
+    border-color: #93c5fd;
+    color: var(--color-primary);
+  }
+
+  .status-pill.is-ok {
+    background: var(--color-wa-soft);
+    border-color: #bbf7d0;
+    color: var(--color-wa-hover);
+  }
+
+  .status-pill.is-rec {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #b91c1c;
+  }
+
+  /* Visual Kanal L / R */
+  .lr-visual {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .lr-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface-alt);
+    color: var(--color-text-muted);
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  .lr-letter {
+    font-family: var(--font-mono);
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .lr-text {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .lr-box.is-active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+  }
+
+  /* Field & Kontrol */
+  .field-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .field-block .form-label {
+    margin-bottom: 0;
+  }
+
+  .field-tip {
+    margin: 0;
+    font-size: 0.83rem;
+    line-height: 1.45;
+    color: var(--color-text-subtle);
+  }
+
+  .slider-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+
+  .mono-val {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--color-text);
+  }
+
+  .volume-range {
+    width: 100%;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  .volume-warn {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-warn-text);
+  }
+
+  .volume-warn[hidden] {
+    display: none;
+  }
+
+  .channel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.15rem;
+  }
+
+  .channel-actions .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .channel-actions .btn.is-selected {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+  }
+
+  .inline-alert {
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .inline-alert[hidden] {
+    display: none;
+  }
+
+  .inline-alert.is-warn {
+    background: var(--color-warn-soft);
+    border: 1px solid #fde68a;
+    color: var(--color-warn-text);
+  }
+
+  /* Waveform & Meter Mikrofon */
+  .wave-wrap {
+    width: 100%;
+    height: 120px;
+    border-radius: var(--radius-md);
+    border: 1px solid #1e293b;
+    background: #0f172a;
+    overflow: hidden;
+  }
+
+  .wave-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .meter-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .meter-label {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .meter-track {
+    width: 100%;
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+
+  .meter-fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, #16a34a 0%, #eab308 72%, #dc2626 100%);
+    transition: width 0.06s linear;
+  }
+
+  .playback-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.85rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
+  }
+
+  .playback-box[hidden] {
+    display: none;
+  }
+
+  .playback-title {
+    font-size: 0.9rem;
+    color: var(--color-text);
+  }
+
+  .playback-audio {
+    width: 100%;
+    height: 40px;
+  }
+
+  .playback-note {
+    font-size: 0.78rem;
+  }
+
+  /* Panduan */
+  .guide-card {
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .guide-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .guide-card p {
+    margin: 0;
+    font-size: 0.93rem;
+  }
+
+  .help-card {
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+    border-color: #bfdbfe;
+  }
+</style>
+
+<script>
+  type ChannelMode = 'left' | 'right' | 'both' | 'auto';
+  type ActiveSide = 'left' | 'right' | 'both' | 'none';
+
+  const AudioCtxCtor: typeof AudioContext | undefined =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext })
+      .webkitAudioContext;
+
+  // --- 1. TES SPEAKER STEREO ---
+  const speakerStatusEl = document.getElementById('speaker-status');
+  const speakerErrorEl = document.getElementById('speaker-error');
+  const indLeft = document.getElementById('ind-left');
+  const indRight = document.getElementById('ind-right');
+  const soundModeSelect = document.getElementById('sound-mode') as HTMLSelectElement | null;
+  const soundModeTipEl = document.getElementById('sound-mode-tip');
+  const volumeRange = document.getElementById('speaker-volume') as HTMLInputElement | null;
+  const volumeValueEl = document.getElementById('volume-value');
+  const volumeWarnEl = document.getElementById('volume-warning');
+  const speakerStopBtn = document.getElementById('speaker-stop') as HTMLButtonElement | null;
+  const channelButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-channel]')
+  );
+
+  let modeTips: Record<string, string> = {};
+  try {
+    modeTips = JSON.parse(soundModeTipEl?.dataset.tips ?? '{}') as Record<string, string>;
+  } catch {
+    modeTips = {};
+  }
+
+  let speakerCtx: AudioContext | null = null;
+  let leftGain: GainNode | null = null;
+  let rightGain: GainNode | null = null;
+  let masterGain: GainNode | null = null;
+  let activeSource: OscillatorNode | AudioBufferSourceNode | null = null;
+  let activeEnvGain: GainNode | null = null;
+  let autoPanTimer: number | undefined;
+  let sweepStopTimer: number | undefined;
+  let currentChannelMode: ChannelMode | null = null;
+  let autoSide: 'left' | 'right' = 'left';
+
+  const showSpeakerError = (msg: string) => {
+    if (!speakerErrorEl) return;
+    speakerErrorEl.textContent = msg;
+    speakerErrorEl.hidden = false;
+  };
+
+  const clearSpeakerError = () => {
+    if (!speakerErrorEl) return;
+    speakerErrorEl.hidden = true;
+    speakerErrorEl.textContent = '';
+  };
+
+  const setSpeakerIndicators = (side: ActiveSide) => {
+    indLeft?.classList.toggle('is-active', side === 'left' || side === 'both');
+    indRight?.classList.toggle('is-active', side === 'right' || side === 'both');
+  };
+
+  const setSpeakerStatus = (label: string, isLive: boolean) => {
+    if (!speakerStatusEl) return;
+    speakerStatusEl.textContent = label;
+    speakerStatusEl.classList.toggle('is-live', isLive);
+  };
+
+  const getVolumeLinear = (): number => {
+    const percent = Number(volumeRange?.value ?? '45');
+    const clamped = Math.max(0, Math.min(100, Number.isNaN(percent) ? 45 : percent));
+    return clamped / 100;
+  };
+
+  const ensureSpeakerGraph = (): AudioContext | null => {
+    if (!AudioCtxCtor) {
+      showSpeakerError('Browser ini tidak mendukung Web Audio API untuk menghasilkan nada uji.');
+      return null;
+    }
+
+    if (!speakerCtx) {
+      speakerCtx = new AudioCtxCtor();
+      leftGain = speakerCtx.createGain();
+      rightGain = speakerCtx.createGain();
+      masterGain = speakerCtx.createGain();
+      const merger = speakerCtx.createChannelMerger(2);
+
+      leftGain.gain.value = 0;
+      rightGain.gain.value = 0;
+      masterGain.gain.value = getVolumeLinear();
+
+      leftGain.connect(merger, 0, 0);
+      rightGain.connect(merger, 0, 1);
+      merger.connect(masterGain);
+      masterGain.connect(speakerCtx.destination);
+    }
+
+    if (speakerCtx.state === 'suspended') {
+      speakerCtx.resume().catch(() => {});
+    }
+
+    return speakerCtx;
+  };
+
+  const applySideGain = (side: 'left' | 'right' | 'both') => {
+    if (!speakerCtx || !leftGain || !rightGain) return;
+    const now = speakerCtx.currentTime;
+    const l = side === 'left' || side === 'both' ? 1 : 0;
+    const r = side === 'right' || side === 'both' ? 1 : 0;
+    leftGain.gain.setTargetAtTime(l, now, 0.025);
+    rightGain.gain.setTargetAtTime(r, now, 0.025);
+    setSpeakerIndicators(side);
+  };
+
+  const stopActiveSourceOnly = () => {
+    if (sweepStopTimer !== undefined) {
+      window.clearTimeout(sweepStopTimer);
+      sweepStopTimer = undefined;
+    }
+    const oldSrc = activeSource;
+    const oldEnv = activeEnvGain;
+    activeSource = null;
+    activeEnvGain = null;
+
+    if (oldSrc && oldEnv && speakerCtx) {
+      const now = speakerCtx.currentTime;
+      try {
+        oldEnv.gain.cancelScheduledValues(now);
+        oldEnv.gain.setValueAtTime(oldEnv.gain.value, now);
+        oldEnv.gain.linearRampToValueAtTime(0, now + 0.04);
+        oldSrc.stop(now + 0.05);
+      } catch {
+        // Sumber sudah berhenti
+      }
+      window.setTimeout(() => {
+        try {
+          oldSrc.disconnect();
+          oldEnv.disconnect();
+        } catch {
+          // Abaikan error disconnect
+        }
+      }, 120);
+    }
+  };
+
+  const stopSpeaker = (statusLabel = 'Siap') => {
+    if (autoPanTimer !== undefined) {
+      window.clearInterval(autoPanTimer);
+      autoPanTimer = undefined;
+    }
+    stopActiveSourceOnly();
+    currentChannelMode = null;
+    setSpeakerIndicators('none');
+    setSpeakerStatus(statusLabel, false);
+    channelButtons.forEach((btn) => btn.classList.remove('is-selected'));
+    if (speakerStopBtn) speakerStopBtn.disabled = true;
+  };
+
+  const playSpeaker = (mode: ChannelMode) => {
+    clearSpeakerError();
+    const ctx = ensureSpeakerGraph();
+    if (!ctx || !leftGain || !rightGain || !masterGain) return;
+
+    if (autoPanTimer !== undefined) {
+      window.clearInterval(autoPanTimer);
+      autoPanTimer = undefined;
+    }
+    stopActiveSourceOnly();
+
+    currentChannelMode = mode;
+    const soundType = soundModeSelect?.value ?? '440';
+    const now = ctx.currentTime;
+
+    const env = ctx.createGain();
+    const targetPeak = soundType === 'noise' ? 0.32 : soundType === '6000' ? 0.45 : 0.7;
+    env.gain.setValueAtTime(0, now);
+    env.gain.linearRampToValueAtTime(targetPeak, now + 0.04);
+    env.connect(leftGain);
+    env.connect(rightGain);
+
+    let source: OscillatorNode | AudioBufferSourceNode;
+
+    if (soundType === 'noise') {
+      const length = ctx.sampleRate * 2;
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+      noise.connect(env);
+      noise.start(now);
+      source = noise;
+    } else {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      if (soundType === 'sweep') {
+        osc.frequency.setValueAtTime(80, now);
+        osc.frequency.exponentialRampToValueAtTime(8000, now + 6);
+        sweepStopTimer = window.setTimeout(() => {
+          stopSpeaker('Sapuan selesai');
+        }, 6100);
+      } else {
+        osc.frequency.setValueAtTime(Number(soundType) || 440, now);
+      }
+      osc.connect(env);
+      osc.start(now);
+      source = osc;
+    }
+
+    activeSource = source;
+    activeEnvGain = env;
+    masterGain.gain.setTargetAtTime(getVolumeLinear(), now, 0.02);
+
+    if (mode === 'auto') {
+      autoSide = 'left';
+      applySideGain(autoSide);
+      setSpeakerStatus('Auto: Kiri (L)', true);
+      autoPanTimer = window.setInterval(() => {
+        autoSide = autoSide === 'left' ? 'right' : 'left';
+        applySideGain(autoSide);
+        setSpeakerStatus(autoSide === 'left' ? 'Auto: Kiri (L)' : 'Auto: Kanan (R)', true);
+      }, 1500);
+    } else {
+      applySideGain(mode);
+      const labels: Record<Exclude<ChannelMode, 'auto'>, string> = {
+        left: 'Aktif: Kiri (L)',
+        right: 'Aktif: Kanan (R)',
+        both: 'Aktif: Keduanya',
+      };
+      setSpeakerStatus(labels[mode], true);
+    }
+
+    channelButtons.forEach((btn) => {
+      btn.classList.toggle('is-selected', btn.dataset.channel === mode);
+    });
+    if (speakerStopBtn) speakerStopBtn.disabled = false;
+  };
+
+  channelButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.channel as ChannelMode | undefined;
+      if (!mode) return;
+      playSpeaker(mode);
+    });
+  });
+
+  speakerStopBtn?.addEventListener('click', () => stopSpeaker('Berhenti'));
+
+  soundModeSelect?.addEventListener('change', () => {
+    const val = soundModeSelect.value;
+    if (soundModeTipEl && modeTips[val]) {
+      soundModeTipEl.textContent = modeTips[val];
+    }
+    if (currentChannelMode) {
+      playSpeaker(currentChannelMode);
+    }
+  });
+
+  volumeRange?.addEventListener('input', () => {
+    const pct = Number(volumeRange.value);
+    if (volumeValueEl) volumeValueEl.textContent = `${pct}%`;
+    if (volumeWarnEl) volumeWarnEl.hidden = pct <= 80;
+    if (speakerCtx && masterGain) {
+      masterGain.gain.setTargetAtTime(pct / 100, speakerCtx.currentTime, 0.02);
+    }
+  });
+
+  // --- 2. TES MIKROFON & REKAM PUTAR ULANG ---
+  const micStatusEl = document.getElementById('mic-status');
+  const micErrorEl = document.getElementById('mic-error');
+  const micSelect = document.getElementById('mic-select') as HTMLSelectElement | null;
+  const waveCanvas = document.getElementById('mic-wave-canvas') as HTMLCanvasElement | null;
+  const micMeterFill = document.getElementById('mic-meter-fill');
+  const micLevelLabel = document.getElementById('mic-level-label');
+  const micLevelValue = document.getElementById('mic-level-value');
+  const micStartBtn = document.getElementById('mic-start') as HTMLButtonElement | null;
+  const micRecordBtn = document.getElementById('mic-record') as HTMLButtonElement | null;
+  const micStopBtn = document.getElementById('mic-stop') as HTMLButtonElement | null;
+  const playbackBox = document.getElementById('playback-box');
+  const playbackAudio = document.getElementById('mic-playback') as HTMLAudioElement | null;
+  const recordDurationEl = document.getElementById('record-duration');
+
+  const waveCtx = waveCanvas?.getContext('2d') ?? null;
+
+  let micCtx: AudioContext | null = null;
+  let micStream: MediaStream | null = null;
+  let micSource: MediaStreamAudioSourceNode | null = null;
+  let micAnalyser: AnalyserNode | null = null;
+  let rafId: number | undefined;
+  let sessionPeak = 0;
+
+  let mediaRecorder: MediaRecorder | null = null;
+  let recordedChunks: Blob[] = [];
+  let recordInterval: number | undefined;
+  let recordSeconds = 0;
+  let playbackObjectUrl: string | null = null;
+  const MAX_RECORD_SECONDS = 15;
+
+  const showMicError = (msg: string) => {
+    if (!micErrorEl) return;
+    micErrorEl.textContent = msg;
+    micErrorEl.hidden = false;
+  };
+
+  const clearMicError = () => {
+    if (!micErrorEl) return;
+    micErrorEl.hidden = true;
+    micErrorEl.textContent = '';
+  };
+
+  const setMicStatus = (text: string, variant: 'idle' | 'ok' | 'rec') => {
+    if (!micStatusEl) return;
+    micStatusEl.textContent = text;
+    micStatusEl.classList.remove('is-ok', 'is-rec');
+    if (variant === 'ok') micStatusEl.classList.add('is-ok');
+    if (variant === 'rec') micStatusEl.classList.add('is-rec');
+  };
+
+  const drawIdleWave = () => {
+    if (!waveCanvas || !waveCtx) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = waveCanvas.clientWidth || 300;
+    const h = waveCanvas.clientHeight || 120;
+    if (waveCanvas.width !== Math.round(w * dpr) || waveCanvas.height !== Math.round(h * dpr)) {
+      waveCanvas.width = Math.round(w * dpr);
+      waveCanvas.height = Math.round(h * dpr);
+    }
+    waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    waveCtx.fillStyle = '#0f172a';
+    waveCtx.fillRect(0, 0, w, h);
+    waveCtx.strokeStyle = '#334155';
+    waveCtx.lineWidth = 2;
+    waveCtx.beginPath();
+    waveCtx.moveTo(0, h / 2);
+    waveCtx.lineTo(w, h / 2);
+    waveCtx.stroke();
+  };
+
+  const updateDeviceList = async (activeDeviceId?: string) => {
+    if (!micSelect || !navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const inputs = devices.filter((d) => d.kind === 'audioinput');
+      micSelect.textContent = '';
+
+      if (inputs.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Tidak ada mikrofon terdeteksi';
+        micSelect.appendChild(opt);
+        micSelect.disabled = true;
+        return;
+      }
+
+      inputs.forEach((dev, idx) => {
+        const opt = document.createElement('option');
+        opt.value = dev.deviceId;
+        opt.textContent = dev.label || `Mikrofon ${idx + 1}`;
+        if (activeDeviceId && dev.deviceId === activeDeviceId) opt.selected = true;
+        micSelect.appendChild(opt);
+      });
+
+      micSelect.disabled = inputs.length <= 1;
+    } catch {
+      // Abaikan bila enumerasi gagal
+    }
+  };
+
+  const stopRecordingTimer = () => {
+    if (recordInterval !== undefined) {
+      window.clearInterval(recordInterval);
+      recordInterval = undefined;
+    }
+  };
+
+  const stopRecording = () => {
+    stopRecordingTimer();
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      try {
+        mediaRecorder.stop();
+      } catch {
+        // Abaikan
+      }
+    }
+    if (micRecordBtn) micRecordBtn.textContent = 'Rekam (maks 15 dtk)';
+    if (micStream) setMicStatus('Aktif', 'ok');
+  };
+
+  const releaseMicStream = () => {
+    stopRecording();
+    if (rafId !== undefined) {
+      window.cancelAnimationFrame(rafId);
+      rafId = undefined;
+    }
+    if (micSource) {
+      try {
+        micSource.disconnect();
+      } catch {
+        // Abaikan
+      }
+      micSource = null;
+    }
+    if (micStream) {
+      micStream.getTracks().forEach((track) => track.stop());
+      micStream = null;
+    }
+    micAnalyser = null;
+  };
+
+  const stopMic = () => {
+    releaseMicStream();
+    sessionPeak = 0;
+    if (micMeterFill) micMeterFill.style.width = '0%';
+    if (micLevelLabel) micLevelLabel.textContent = 'Hening';
+    if (micLevelValue) micLevelValue.textContent = '0% (Maks 0%)';
+    if (micStartBtn) micStartBtn.disabled = false;
+    if (micStopBtn) micStopBtn.disabled = true;
+    setMicStatus('Nonaktif', 'idle');
+    drawIdleWave();
+  };
+
+  const startWaveLoop = () => {
+    if (!micAnalyser || !waveCanvas || !waveCtx) return;
+    const analyser = micAnalyser;
+    const buffer = new ArrayBuffer(analyser.fftSize);
+    const timeData = new Uint8Array(buffer);
+
+    const draw = () => {
+      rafId = window.requestAnimationFrame(draw);
+      analyser.getByteTimeDomainData(timeData);
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = waveCanvas.clientWidth || 300;
+      const h = waveCanvas.clientHeight || 120;
+      if (waveCanvas.width !== Math.round(w * dpr) || waveCanvas.height !== Math.round(h * dpr)) {
+        waveCanvas.width = Math.round(w * dpr);
+        waveCanvas.height = Math.round(h * dpr);
+      }
+
+      waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      waveCtx.fillStyle = '#0f172a';
+      waveCtx.fillRect(0, 0, w, h);
+
+      // Garis tengah tipis
+      waveCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      waveCtx.lineWidth = 1;
+      waveCtx.beginPath();
+      waveCtx.moveTo(0, h / 2);
+      waveCtx.lineTo(w, h / 2);
+      waveCtx.stroke();
+
+      // Hitung puncak gelombang & gambar kurva
+      let maxDev = 0;
+      waveCtx.strokeStyle = '#38bdf8';
+      waveCtx.lineWidth = 2.2;
+      waveCtx.beginPath();
+
+      const sliceW = w / timeData.length;
+      for (let i = 0; i < timeData.length; i++) {
+        const normalized = (timeData[i] - 128) / 128;
+        const absDev = Math.abs(normalized);
+        if (absDev > maxDev) maxDev = absDev;
+
+        const x = i * sliceW;
+        const y = h / 2 + normalized * (h * 0.44);
+        if (i === 0) waveCtx.moveTo(x, y);
+        else waveCtx.lineTo(x, y);
+      }
+      waveCtx.stroke();
+
+      const pct = Math.min(100, Math.round(maxDev * 100));
+      if (pct > sessionPeak) sessionPeak = pct;
+
+      if (micMeterFill) micMeterFill.style.width = `${pct}%`;
+      if (micLevelValue) micLevelValue.textContent = `${pct}% (Maks ${sessionPeak}%)`;
+      if (micLevelLabel) {
+        if (pct < 4) micLevelLabel.textContent = 'Hening';
+        else if (pct > 82) micLevelLabel.textContent = 'Terlalu Keras!';
+        else micLevelLabel.textContent = 'Sinyal Normal';
+      }
+    };
+
+    draw();
+  };
+
+  const formatMicError = (err: unknown): string => {
+    const name = err instanceof DOMException ? err.name : '';
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+      return 'Izin mikrofon ditolak. Klik ikon setelan/gembok di address bar browser, ubah Mikrofon ke Izinkan, lalu coba lagi.';
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      return 'Tidak ada perangkat mikrofon yang terdeteksi. Pastikan mikrofon internal atau headset sudah terpasang.';
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError') {
+      return 'Mikrofon sedang dipakai aplikasi lain (misalnya panggilan, Zoom, atau perekam). Tutup aplikasi tersebut lalu coba lagi.';
+    }
+    return 'Gagal membuka mikrofon. Pastikan halaman dibuka lewat HTTPS dan browser mendukung akses mikrofon.';
+  };
+
+  const startMic = async (deviceId?: string): Promise<boolean> => {
+    clearMicError();
+
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      showMicError('Browser ini membatasi akses mikrofon (harus dibuka melalui HTTPS di browser modern).');
+      return false;
+    }
+
+    if (!AudioCtxCtor) {
+      showMicError('Browser ini tidak mendukung Web Audio API untuk membaca sinyal mikrofon.');
+      return false;
+    }
+
+    releaseMicStream();
+    sessionPeak = 0;
+
+    try {
+      const audioConstraint: boolean | MediaTrackConstraints = deviceId
+        ? { deviceId: { exact: deviceId } }
+        : true;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint });
+      micStream = stream;
+
+      if (!micCtx) {
+        micCtx = new AudioCtxCtor();
+      }
+      if (micCtx.state === 'suspended') {
+        await micCtx.resume().catch(() => {});
+      }
+
+      micSource = micCtx.createMediaStreamSource(stream);
+      micAnalyser = micCtx.createAnalyser();
+      micAnalyser.fftSize = 1024;
+      micAnalyser.smoothingTimeConstant = 0.8;
+      // Hanya sambungkan ke analyser (bukan ke destination) untuk menghindari feedback.
+      micSource.connect(micAnalyser);
+
+      const usedTrackSettings = stream.getAudioTracks()[0]?.getSettings();
+      await updateDeviceList(usedTrackSettings?.deviceId);
+
+      if (micStartBtn) micStartBtn.disabled = true;
+      if (micStopBtn) micStopBtn.disabled = false;
+      setMicStatus('Aktif', 'ok');
+      startWaveLoop();
+      return true;
+    } catch (err) {
+      showMicError(formatMicError(err));
+      stopMic();
+      return false;
+    }
+  };
+
+  const pickSupportedMimeType = (): string => {
+    if (typeof MediaRecorder === 'undefined') return '';
+    const candidates = [
+      'audio/webm;codecs=opus',
+      'audio/webm',
+      'audio/mp4',
+      'audio/ogg;codecs=opus',
+    ];
+    for (const mime of candidates) {
+      if (MediaRecorder.isTypeSupported(mime)) return mime;
+    }
+    return '';
+  };
+
+  const toggleRecording = async () => {
+    clearMicError();
+
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      stopRecording();
+      return;
+    }
+
+    if (typeof MediaRecorder === 'undefined') {
+      showMicError('Browser ini tidak mendukung perekaman audio lokal (MediaRecorder). Grafik gelombang suara tetap bisa dipakai untuk tes.');
+      return;
+    }
+
+    if (!micStream) {
+      const ok = await startMic(micSelect?.value || undefined);
+      if (!ok || !micStream) return;
+    }
+
+    recordedChunks = [];
+    recordSeconds = 0;
+
+    const mimeType = pickSupportedMimeType();
+    try {
+      mediaRecorder = mimeType
+        ? new MediaRecorder(micStream, { mimeType })
+        : new MediaRecorder(micStream);
+    } catch {
+      showMicError('Gagal memulai perekam suara di browser ini.');
+      return;
+    }
+
+    mediaRecorder.addEventListener('dataavailable', (event) => {
+      if (event.data && event.data.size > 0) {
+        recordedChunks.push(event.data);
+      }
+    });
+
+    mediaRecorder.addEventListener('stop', () => {
+      stopRecordingTimer();
+      const elapsed = recordSeconds;
+      if (recordedChunks.length > 0 && playbackAudio && playbackBox) {
+        const blobType = mediaRecorder?.mimeType || mimeType || 'audio/webm';
+        const blob = new Blob(recordedChunks, { type: blobType });
+        if (playbackObjectUrl) URL.revokeObjectURL(playbackObjectUrl);
+        playbackObjectUrl = URL.createObjectURL(blob);
+        playbackAudio.src = playbackObjectUrl;
+        if (recordDurationEl) {
+          recordDurationEl.textContent = `Durasi ~${Math.max(1, elapsed)} detik`;
+        }
+        playbackBox.hidden = false;
+      }
+      if (micRecordBtn) micRecordBtn.textContent = 'Rekam (maks 15 dtk)';
+      if (micStream) setMicStatus('Aktif', 'ok');
+    });
+
+    mediaRecorder.start();
+    setMicStatus('Merekam…', 'rec');
+    if (micRecordBtn) micRecordBtn.textContent = `Stop Rekam (0/${MAX_RECORD_SECONDS} dtk)`;
+
+    recordInterval = window.setInterval(() => {
+      recordSeconds++;
+      if (micRecordBtn) {
+        micRecordBtn.textContent = `Stop Rekam (${recordSeconds}/${MAX_RECORD_SECONDS} dtk)`;
+      }
+      if (recordSeconds >= MAX_RECORD_SECONDS) {
+        stopRecording();
+      }
+    }, 1000);
+  };
+
+  micStartBtn?.addEventListener('click', () => {
+    void startMic(micSelect?.value || undefined);
+  });
+
+  micStopBtn?.addEventListener('click', stopMic);
+  micRecordBtn?.addEventListener('click', () => {
+    void toggleRecording();
+  });
+
+  micSelect?.addEventListener('change', () => {
+    if (micStream) {
+      void startMic(micSelect.value || undefined);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (!micStream) drawIdleWave();
+  });
+
+  window.addEventListener('pagehide', () => {
+    stopSpeaker('Siap');
+    stopMic();
+    if (playbackObjectUrl) {
+      URL.revokeObjectURL(playbackObjectUrl);
+      playbackObjectUrl = null;
+    }
+  });
+
+  drawIdleWave();
+</script>

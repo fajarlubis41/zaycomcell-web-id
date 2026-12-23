@@ -17,32 +17,99 @@ const totalCodes = BRAND_TOOLS.reduce(
 ---
 
 <Layout
-  title="Mini-Tool & Cheat Sheet Teknisi — Zaycomcell Hub"
-  description="Contekan kombinasi tombol Recovery, Fastboot, Download Mode, kode diagnostik dialer Android per merek, dan checklist standar instal ulang Windows."
+  title="Mini-Tool, Tes Perangkat & Cheat Sheet Teknisi — Zaycomcell Hub"
+  description="Alat tes layar & dead pixel, tes keyboard online, contekan kombinasi tombol Recovery, Fastboot, Download Mode, kode dialer Android per merek, dan checklist instal ulang Windows."
 >
   <section class="page-head">
     <div class="container">
       <span class="badge badge-accent">Utilitas Teknisi · Gratis &amp; Ringan</span>
       <h1>Mini-Tool &amp; Cheat Sheet Teknisi</h1>
       <p class="section-lead">
-        Contekan cepat kombinasi tombol boot, kode cek hardware per merek HP, serta daftar
-        pengecekan standar sebelum dan sesudah instal ulang Windows.
+        Alat uji perangkat langsung di browser, contekan cepat kombinasi tombol boot, kode cek
+        hardware per merek HP, serta daftar pengecekan standar sebelum dan sesudah instal ulang
+        Windows.
       </p>
 
       <div class="summary-chips" aria-label="Ringkasan utilitas">
+        <span class="badge badge-accent">2 alat uji browser</span>
         <span class="badge">{BRAND_TOOLS.length} merek HP</span>
         <span class="badge badge-accent">{totalCodes} kode dialer</span>
         <span class="badge badge-success">{totalChecklistItems} poin checklist</span>
-        <a class="badge jump-link" href="#checklist">Lompat ke Checklist ↓</a>
+        <a class="badge jump-link" href="#cheat-sheet">Cheat Sheet ↓</a>
+        <a class="badge jump-link" href="#checklist">Checklist ↓</a>
         <a class="badge jump-link" href="#rekomendasi-alat">Alat Teknisi ↓</a>
-        <a class="badge jump-link" href="/tes-layar/">Tes Layar &amp; Sentuh →</a>
-        <a class="badge jump-link" href="/tes-keyboard/">Tes Keyboard →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Alat Uji Interaktif Browser -->
+  <section id="alat-interaktif" class="section interactive-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Alat Uji Perangkat di Browser</h2>
+        <p class="section-lead">
+          Berjalan langsung di HP maupun laptop tanpa instal aplikasi tambahan.
+        </p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card card-interactive interactive-card interactive-card-primary">
+          <div class="interactive-card-head">
+            <span class="badge badge-accent">HP &amp; Laptop</span>
+            <span class="subtle">Mode Fullscreen</span>
+          </div>
+
+          <h3>Tes Layar, Dead Pixel &amp; Touchscreen</h3>
+          <p class="muted">
+            Cek 10 warna polos untuk mendeteksi <em>dead pixel</em>, <em>shadow</em> LCD, atau
+            <em>burn-in</em>, lengkap dengan kanvas grid <em>multi-touch</em> untuk uji
+            <em>dead zone</em> dan <em>ghost touch</em>.
+          </p>
+
+          <div class="interactive-meta-tags">
+            <span class="meta-tag">10 Warna Uji</span>
+            <span class="meta-tag">Multi-Touch Grid</span>
+            <span class="meta-tag">Info Layar</span>
+          </div>
+
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="/tes-layar/">
+              Buka Tes Layar →
+            </a>
+          </div>
+        </article>
+
+        <article class="card card-interactive interactive-card interactive-card-dark">
+          <div class="interactive-card-head">
+            <span class="badge badge-success">Laptop &amp; PC</span>
+            <span class="subtle">Anti-Ghosting</span>
+          </div>
+
+          <h3>Tes Keyboard Online</h3>
+          <p class="muted">
+            Uji setiap tombol lengkap dengan opsi numpad, deteksi gejala <em>double-typing</em>
+            (<em>chatter</em> &lt; 75 ms), cek kombinasi tombol bersamaan, serta riwayat 20
+            tombol terakhir.
+          </p>
+
+          <div class="interactive-meta-tags">
+            <span class="meta-tag">ANSI + Numpad</span>
+            <span class="meta-tag">Cek Double-Typing</span>
+            <span class="meta-tag">Log 20 Tombol</span>
+          </div>
+
+          <div class="card-footer">
+            <a class="btn btn-dark btn-sm" href="/tes-keyboard/">
+              Buka Tes Keyboard →
+            </a>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
   <!-- Cheat Sheet Tombol Boot & Kode Diagnostik -->
-  <section class="section section-tight">
+  <section id="cheat-sheet" class="section section-tight">
     <div class="container">
       <div class="section-header">
         <h2>Tombol Boot &amp; Kode Cek HP per Merek</h2>
@@ -347,7 +414,65 @@ const totalCodes = BRAND_TOOLS.reduce(
     color: var(--color-primary);
   }
 
+  .interactive-section {
+    scroll-margin-top: calc(var(--header-height) + 0.5rem);
+    padding-block: 2rem 2.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .interactive-card {
+    gap: 0.7rem;
+    padding: 1.35rem;
+    border-top-width: 3px;
+  }
+
+  .interactive-card-primary {
+    border-top-color: var(--color-primary);
+  }
+
+  .interactive-card-dark {
+    border-top-color: var(--color-dark);
+  }
+
+  .interactive-card h3 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+
+  .interactive-card p {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+
+  .interactive-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+
+  .interactive-meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.15rem;
+  }
+
+  .meta-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.58rem;
+    border-radius: 6px;
+    background: var(--color-surface-alt);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
   .section-tight {
+    scroll-margin-top: calc(var(--header-height) + 0.5rem);
     padding-block: 2.25rem 2.75rem;
   }
 

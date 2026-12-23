@@ -31,8 +31,22 @@ const navItems = [
   { label: 'Jasa', href: '/jasa/' },
 ];
 
-const isActive = (href: string) =>
-  href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+const toolLinks = [
+  { label: 'Tes Layar & Sentuh', href: '/tes-layar/' },
+  { label: 'Tes Keyboard Online', href: '/tes-keyboard/' },
+  { label: 'Tes Speaker & Mikrofon', href: '/tes-audio/' },
+];
+
+const isActive = (href: string) => {
+  if (href === '/') return currentPath === '/';
+  if (href === '/tools/') {
+    return (
+      currentPath.startsWith('/tools/') ||
+      toolLinks.some((tool) => currentPath.startsWith(tool.href))
+    );
+  }
+  return currentPath.startsWith(href);
+};
 
 const currentYear = new Date().getFullYear();
 ---
@@ -199,8 +213,8 @@ const currentYear = new Date().getFullYear();
               <span>Zaycomcell <span class="brand-sub">.web.id</span></span>
             </a>
             <p class="subtle" style="margin-top: 0.75rem; max-width: 42ch;">
-              Portal katalog proyek web, cheat sheet tombol &amp; kode diagnostik HP,
-              serta formulir konsultasi jasa servis software Zaycomcell.
+              Portal katalog proyek web, alat uji perangkat di browser, cheat sheet tombol
+              &amp; kode diagnostik HP, serta konsultasi jasa servis software Zaycomcell.
             </p>
           </div>
 
@@ -211,6 +225,19 @@ const currentYear = new Date().getFullYear();
                 navItems.map((item) => (
                   <li>
                     <a href={item.href}>{item.label}</a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div>
+            <p class="footer-title">Alat Uji Browser</p>
+            <ul class="footer-links">
+              {
+                toolLinks.map((tool) => (
+                  <li>
+                    <a href={tool.href}>{tool.label}</a>
                   </li>
                 ))
               }
@@ -280,3 +307,21 @@ const currentYear = new Date().getFullYear();
     </script>
   </body>
 </html>
+
+<style>
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .footer-grid {
+      grid-template-columns: 1.6fr 0.9fr 1.1fr 1.2fr;
+    }
+  }
+</style>

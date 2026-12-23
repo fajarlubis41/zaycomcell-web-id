@@ -1,0 +1,1110 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+interface KeyDef {
+  code: string;
+  label: string;
+  span: number;
+  sub?: string;
+  passive?: boolean;
+  spacer?: boolean;
+}
+
+const FUNCTION_ROW: KeyDef[] = [
+  { code: 'Escape', label: 'Esc', span: 4 },
+  { code: 'sp-f1', label: '', span: 4, spacer: true },
+  { code: 'F1', label: 'F1', span: 4 },
+  { code: 'F2', label: 'F2', span: 4 },
+  { code: 'F3', label: 'F3', span: 4 },
+  { code: 'F4', label: 'F4', span: 4 },
+  { code: 'sp-f2', label: '', span: 2, spacer: true },
+  { code: 'F5', label: 'F5', span: 4 },
+  { code: 'F6', label: 'F6', span: 4 },
+  { code: 'F7', label: 'F7', span: 4 },
+  { code: 'F8', label: 'F8', span: 4 },
+  { code: 'sp-f3', label: '', span: 2, spacer: true },
+  { code: 'F9', label: 'F9', span: 4 },
+  { code: 'F10', label: 'F10', span: 4 },
+  { code: 'F11', label: 'F11', span: 4 },
+  { code: 'F12', label: 'F12', span: 4 },
+];
+
+const NUMBER_ROW: KeyDef[] = [
+  { code: 'Backquote', label: '`', sub: '~', span: 4 },
+  { code: 'Digit1', label: '1', sub: '!', span: 4 },
+  { code: 'Digit2', label: '2', sub: '@', span: 4 },
+  { code: 'Digit3', label: '3', sub: '#', span: 4 },
+  { code: 'Digit4', label: '4', sub: '$', span: 4 },
+  { code: 'Digit5', label: '5', sub: '%', span: 4 },
+  { code: 'Digit6', label: '6', sub: '^', span: 4 },
+  { code: 'Digit7', label: '7', sub: '&', span: 4 },
+  { code: 'Digit8', label: '8', sub: '*', span: 4 },
+  { code: 'Digit9', label: '9', sub: '(', span: 4 },
+  { code: 'Digit0', label: '0', sub: ')', span: 4 },
+  { code: 'Minus', label: '-', sub: '_', span: 4 },
+  { code: 'Equal', label: '=', sub: '+', span: 4 },
+  { code: 'Backspace', label: 'Backspace', span: 8 },
+];
+
+const QWERTY_ROW: KeyDef[] = [
+  { code: 'Tab', label: 'Tab', span: 6 },
+  { code: 'KeyQ', label: 'Q', span: 4 },
+  { code: 'KeyW', label: 'W', span: 4 },
+  { code: 'KeyE', label: 'E', span: 4 },
+  { code: 'KeyR', label: 'R', span: 4 },
+  { code: 'KeyT', label: 'T', span: 4 },
+  { code: 'KeyY', label: 'Y', span: 4 },
+  { code: 'KeyU', label: 'U', span: 4 },
+  { code: 'KeyI', label: 'I', span: 4 },
+  { code: 'KeyO', label: 'O', span: 4 },
+  { code: 'KeyP', label: 'P', span: 4 },
+  { code: 'BracketLeft', label: '[', sub: '{', span: 4 },
+  { code: 'BracketRight', label: ']', sub: '}', span: 4 },
+  { code: 'Backslash', label: '\\', sub: '|', span: 6 },
+];
+
+const HOME_ROW: KeyDef[] = [
+  { code: 'CapsLock', label: 'Caps', span: 7 },
+  { code: 'KeyA', label: 'A', span: 4 },
+  { code: 'KeyS', label: 'S', span: 4 },
+  { code: 'KeyD', label: 'D', span: 4 },
+  { code: 'KeyF', label: 'F', span: 4 },
+  { code: 'KeyG', label: 'G', span: 4 },
+  { code: 'KeyH', label: 'H', span: 4 },
+  { code: 'KeyJ', label: 'J', span: 4 },
+  { code: 'KeyK', label: 'K', span: 4 },
+  { code: 'KeyL', label: 'L', span: 4 },
+  { code: 'Semicolon', label: ';', sub: ':', span: 4 },
+  { code: 'Quote', label: "'", sub: '"', span: 4 },
+  { code: 'Enter', label: 'Enter', span: 9 },
+];
+
+const SHIFT_ROW: KeyDef[] = [
+  { code: 'ShiftLeft', label: 'Shift', span: 9 },
+  { code: 'KeyZ', label: 'Z', span: 4 },
+  { code: 'KeyX', label: 'X', span: 4 },
+  { code: 'KeyC', label: 'C', span: 4 },
+  { code: 'KeyV', label: 'V', span: 4 },
+  { code: 'KeyB', label: 'B', span: 4 },
+  { code: 'KeyN', label: 'N', span: 4 },
+  { code: 'KeyM', label: 'M', span: 4 },
+  { code: 'Comma', label: ',', sub: '<', span: 4 },
+  { code: 'Period', label: '.', sub: '>', span: 4 },
+  { code: 'Slash', label: '/', sub: '?', span: 4 },
+  { code: 'ShiftRight', label: 'Shift', span: 11 },
+];
+
+const BOTTOM_ROW: KeyDef[] = [
+  { code: 'ControlLeft', label: 'Ctrl', span: 5 },
+  { code: 'MetaLeft', label: 'Win', span: 5 },
+  { code: 'AltLeft', label: 'Alt', span: 5 },
+  { code: 'Space', label: 'Space', span: 25 },
+  { code: 'AltRight', label: 'Alt', span: 5 },
+  { code: 'FnHardware', label: 'Fn*', span: 5, passive: true },
+  { code: 'ContextMenu', label: 'Menu', span: 5 },
+  { code: 'ControlRight', label: 'Ctrl', span: 5 },
+];
+
+const MAIN_ROWS: KeyDef[][] = [
+  FUNCTION_ROW,
+  NUMBER_ROW,
+  QWERTY_ROW,
+  HOME_ROW,
+  SHIFT_ROW,
+  BOTTOM_ROW,
+];
+
+const NAV_SYS_ROW = [
+  { code: 'PrintScreen', label: 'PrtSc' },
+  { code: 'ScrollLock', label: 'ScrLk' },
+  { code: 'Pause', label: 'Pause' },
+];
+
+const NAV_TOP_ROW = [
+  { code: 'Insert', label: 'Ins' },
+  { code: 'Home', label: 'Home' },
+  { code: 'PageUp', label: 'PgUp' },
+];
+
+const NAV_MID_ROW = [
+  { code: 'Delete', label: 'Del' },
+  { code: 'End', label: 'End' },
+  { code: 'PageDown', label: 'PgDn' },
+];
+---
+
+<Layout
+  title="Tes Keyboard Online & Cek Double-Typing — Zaycomcell Hub"
+  description="Alat tes keyboard laptop dan PC langsung di browser untuk cek tombol mati, double-typing (chatter), ghosting/rollover, dan numpad tanpa instal aplikasi."
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="badge badge-accent">Alat Interaktif Browser · Laptop &amp; PC</span>
+      <h1>Tes Keyboard Online</h1>
+      <p class="section-lead">
+        Tekan tombol satu per satu pada keyboard untuk memastikan seluruh tuts merespons normal,
+        tidak ada tombol mati, dan bebas gejala <em>double-typing</em> (chatter).
+      </p>
+
+      <div class="head-actions">
+        <a class="btn btn-outline btn-sm" href="/tools/">← Kembali ke Cheat Sheet</a>
+        <a class="btn btn-outline btn-sm" href="/tes-layar/">Tes Layar &amp; Sentuh →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel Statistik & Peta Keyboard -->
+  <section class="section section-tight">
+    <div class="container">
+      <!-- Ringkasan Langsung -->
+      <div class="stat-strip" aria-live="polite">
+        <div class="stat-box">
+          <span class="stat-label">Tombol Terakhir</span>
+          <strong id="last-key-display" class="stat-value">Menunggu input…</strong>
+          <span id="last-code-display" class="stat-sub">code: —</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Progres Teruji</span>
+          <strong id="tested-progress" class="stat-value">0 / 0 (0%)</strong>
+          <span class="stat-sub">Tombol unik ditekan</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Aktif Bersamaan (NKRO)</span>
+          <strong id="active-combo" class="stat-value">0 (Maks 0)</strong>
+          <span class="stat-sub">Cek anti-ghosting</span>
+        </div>
+
+        <div class="stat-box" id="chatter-box">
+          <span class="stat-label">Indikasi Double-Typing</span>
+          <strong id="chatter-count" class="stat-value">0</strong>
+          <span class="stat-sub">Pantulan &lt; 75 ms</span>
+        </div>
+      </div>
+
+      <!-- Kontrol Toolbar -->
+      <div class="card kb-toolbar">
+        <div class="toolbar-toggles">
+          <label class="toggle-item">
+            <input id="toggle-lock" type="checkbox" checked />
+            <span>Kunci pintasan browser (Space / Tab / Panah / F1–F12)</span>
+          </label>
+
+          <label class="toggle-item">
+            <input id="toggle-numpad" type="checkbox" checked />
+            <span>Tampilkan Numpad</span>
+          </label>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="legend" aria-label="Keterangan warna tombol">
+            <span class="legend-chip"><i class="dot dot-idle"></i> Belum</span>
+            <span class="legend-chip"><i class="dot dot-active"></i> Ditekan</span>
+            <span class="legend-chip"><i class="dot dot-ok"></i> Normal</span>
+            <span class="legend-chip"><i class="dot dot-chatter"></i> Double</span>
+          </div>
+
+          <button id="btn-reset-kb" type="button" class="btn btn-outline btn-sm">
+            Reset Tes
+          </button>
+        </div>
+      </div>
+
+      <!-- Peta Keyboard Interaktif -->
+      <div class="kb-chassis-wrap">
+        <div class="kb-chassis" role="application" aria-label="Peta visual keyboard">
+          <!-- Blok Utama (60 kolom = 15 unit × 4) -->
+          <div class="kb-main">
+            {
+              MAIN_ROWS.map((row) => (
+                <div class="kb-row">
+                  {row.map((k) =>
+                    k.spacer ? (
+                      <div
+                        class="kb-spacer"
+                        style={`grid-column: span ${k.span};`}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <div
+                        class:list={['key-cap', { 'is-passive': k.passive }]}
+                        style={`grid-column: span ${k.span};`}
+                        data-key-code={k.passive ? undefined : k.code}
+                        title={
+                          k.passive
+                            ? 'Tombol Fn diproses langsung oleh hardware/BIOS dan tidak dikirim ke browser'
+                            : k.code
+                        }
+                      >
+                        {k.sub && <span class="key-sub">{k.sub}</span>}
+                        <span class="key-label">{k.label}</span>
+                      </div>
+                    )
+                  )}
+                </div>
+              ))
+            }
+          </div>
+
+          <!-- Blok Navigasi & Panah -->
+          <div class="kb-nav">
+            <div class="kb-nav-row">
+              {
+                NAV_SYS_ROW.map((k) => (
+                  <div class="key-cap key-sm" data-key-code={k.code} title={k.code}>
+                    <span class="key-label">{k.label}</span>
+                  </div>
+                ))
+              }
+            </div>
+
+            <div class="kb-nav-row">
+              {
+                NAV_TOP_ROW.map((k) => (
+                  <div class="key-cap key-sm" data-key-code={k.code} title={k.code}>
+                    <span class="key-label">{k.label}</span>
+                  </div>
+                ))
+              }
+            </div>
+
+            <div class="kb-nav-row">
+              {
+                NAV_MID_ROW.map((k) => (
+                  <div class="key-cap key-sm" data-key-code={k.code} title={k.code}>
+                    <span class="key-label">{k.label}</span>
+                  </div>
+                ))
+              }
+            </div>
+
+            <div class="kb-nav-spacer" aria-hidden="true"></div>
+
+            <div class="kb-nav-row">
+              <div class="kb-spacer" aria-hidden="true"></div>
+              <div class="key-cap" data-key-code="ArrowUp" title="ArrowUp">
+                <span class="key-label">↑</span>
+              </div>
+              <div class="kb-spacer" aria-hidden="true"></div>
+            </div>
+
+            <div class="kb-nav-row">
+              <div class="key-cap" data-key-code="ArrowLeft" title="ArrowLeft">
+                <span class="key-label">←</span>
+              </div>
+              <div class="key-cap" data-key-code="ArrowDown" title="ArrowDown">
+                <span class="key-label">↓</span>
+              </div>
+              <div class="key-cap" data-key-code="ArrowRight" title="ArrowRight">
+                <span class="key-label">→</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Blok Numpad (Opsional) -->
+          <div id="kb-numpad" class="kb-numpad">
+            <div class="kb-numpad-top-spacer" aria-hidden="true"></div>
+
+            <div class="kb-numpad-grid">
+              <div class="key-cap key-sm" data-key-code="NumLock" title="NumLock">
+                <span class="key-label">Num</span>
+              </div>
+              <div class="key-cap" data-key-code="NumpadDivide" title="NumpadDivide">
+                <span class="key-label">/</span>
+              </div>
+              <div class="key-cap" data-key-code="NumpadMultiply" title="NumpadMultiply">
+                <span class="key-label">*</span>
+              </div>
+              <div class="key-cap" data-key-code="NumpadSubtract" title="NumpadSubtract">
+                <span class="key-label">-</span>
+              </div>
+
+              <div class="key-cap" data-key-code="Numpad7" title="Numpad7">
+                <span class="key-label">7</span>
+              </div>
+              <div class="key-cap" data-key-code="Numpad8" title="Numpad8">
+                <span class="key-label">8</span>
+              </div>
+              <div class="key-cap" data-key-code="Numpad9" title="Numpad9">
+                <span class="key-label">9</span>
+              </div>
+              <div class="key-cap num-tall" data-key-code="NumpadAdd" title="NumpadAdd">
+                <span class="key-label">+</span>
+              </div>
+
+              <div class="key-cap" data-key-code="Numpad4" title="Numpad4">
+                <span class="key-label">4</span>
+              </div>
+              <div class="key-cap" data-key-code="Numpad5" title="Numpad5">
+                <span class="key-label">5</span>
+              </div>
+              <div class="key-cap" data-key-code="Numpad6" title="Numpad6">
+                <span class="key-label">6</span>
+              </div>
+
+              <div class="key-cap" data-key-code="Numpad1" title="Numpad1">
+                <span class="key-label">1</span>
+              </div>
+              <div class="key-cap" data-key-code="Numpad2" title="Numpad2">
+                <span class="key-label">2</span>
+              </div>
+              <div class="key-cap" data-key-code="Numpad3" title="Numpad3">
+                <span class="key-label">3</span>
+              </div>
+              <div
+                class="key-cap key-sm num-tall"
+                data-key-code="NumpadEnter"
+                title="NumpadEnter"
+              >
+                <span class="key-label">Enter</span>
+              </div>
+
+              <div class="key-cap num-wide" data-key-code="Numpad0" title="Numpad0">
+                <span class="key-label">0</span>
+              </div>
+              <div class="key-cap" data-key-code="NumpadDecimal" title="NumpadDecimal">
+                <span class="key-label">.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log Riwayat Tombol & Tes Input Bebas -->
+      <div class="grid grid-2 below-grid">
+        <div class="card log-card">
+          <div class="log-head">
+            <h3>Riwayat 20 Tombol Terakhir</h3>
+            <span class="subtle">Urut dari yang terbaru</span>
+          </div>
+          <div id="key-log" class="key-log">
+            <span class="subtle">Belum ada tombol yang ditekan.</span>
+          </div>
+        </div>
+
+        <div class="card mobile-card">
+          <h3>Area Ketik Bebas (Cek Hasil Karakter / HP OTG)</h3>
+          <p class="subtle">
+            Saat mengetik di kotak ini, pintasan browser tidak dikunci agar spasi, huruf, dan
+            keyboard virtual HP atau OTG bisa diuji normal.
+          </p>
+          <input
+            id="mobile-test-input"
+            type="text"
+            class="form-control"
+            placeholder="Ketik di sini untuk cek karakter atau double-typing..."
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panduan Singkat -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Panduan Membaca Hasil Tes Keyboard</h2>
+        <p class="section-lead">
+          Catatan cepat untuk membedakan masalah jalur matriks keyboard laptop, switch aus, dan
+          pintasan sistem operasi.
+        </p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card guide-card">
+          <h3>Satu Baris / Beberapa Tombol Sekaligus Mati</h3>
+          <p class="muted">
+            Jika beberapa tombol acak dalam satu garis jalur (misalnya angka 1–4 atau E–D–C) tidak
+            mau menyala hijau sama sekali, biasanya kabel fleksibel longgar/korosi atau jalur
+            membran keyboard putus.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Gejala Double-Typing / Chatter</h3>
+          <p class="muted">
+            Jika satu tekanan normal memunculkan tanda kuning/oranye (terbaca dua kali di bawah
+            75 ms), switch atau karet dome tombol kemungkinan kotor atau mulai aus. Coba uji ulang
+            dengan tekanan lambat dan tegas untuk memastikan.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Tombol yang Tidak Terbaca Browser</h3>
+          <p class="muted">
+            Tombol <strong>Fn*</strong> dan tombol <strong>Power</strong> ditangani langsung oleh
+            hardware/BIOS laptop. Pada Windows, kombinasi seperti <strong>Alt + Tab</strong>,
+            <strong>Ctrl + Alt + Del</strong>, atau <strong>Win + L</strong> juga tetap diambil
+            alih sistem operasi.
+          </p>
+        </article>
+
+        <article class="card guide-card help-card">
+          <h3>Butuh Pengecekan atau Ganti Keyboard?</h3>
+          <p class="muted">
+            Jika tombol laptop mengetik sendiri atau banyak yang mati setelah kena air/debu,
+            diskusikan tipe laptop dan gejalanya lewat halaman Jasa.
+          </p>
+          <a class="btn btn-primary btn-sm" href="/jasa/?layanan=servis-laptop">
+            Konsultasi Servis Laptop
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: 2.35rem 1.85rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-head h1 {
+    margin-top: 0.7rem;
+  }
+
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.15rem;
+  }
+
+  .section-tight {
+    padding-block: 1.9rem 2.75rem;
+  }
+
+  .section-alt {
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-border);
+  }
+
+  /* Strip Statistik */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 820px) {
+    .stat-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .stat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .stat-box.has-chatter {
+    border-color: #f59e0b;
+    background: var(--color-warn-soft);
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+  }
+
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stat-sub {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+  }
+
+  /* Toolbar */
+  .kb-toolbar {
+    padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 880px) {
+    .kb-toolbar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .toolbar-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 1.25rem;
+  }
+
+  .toggle-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .toggle-item input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  .toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .dot-idle {
+    background: #334155;
+  }
+
+  .dot-active {
+    background: var(--color-primary);
+  }
+
+  .dot-ok {
+    background: #16a34a;
+  }
+
+  .dot-chatter {
+    background: #d97706;
+  }
+
+  /* Peta Keyboard */
+  .kb-chassis-wrap {
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+    margin-bottom: 1.25rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .kb-chassis {
+    --key-h: 44px;
+    --key-gap: 5px;
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    width: fit-content;
+    min-width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .kb-main {
+    flex: 15 0 680px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--key-gap);
+  }
+
+  .kb-row {
+    display: grid;
+    grid-template-columns: repeat(60, minmax(0, 1fr));
+    gap: var(--key-gap);
+    height: var(--key-h);
+  }
+
+  .kb-nav {
+    flex: 3 0 142px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--key-gap);
+  }
+
+  .kb-nav-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--key-gap);
+    height: var(--key-h);
+  }
+
+  .kb-nav-spacer {
+    height: var(--key-h);
+  }
+
+  .kb-numpad {
+    flex: 4 0 190px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--key-gap);
+  }
+
+  .kb-numpad[hidden] {
+    display: none;
+  }
+
+  .kb-numpad-top-spacer {
+    height: var(--key-h);
+  }
+
+  .kb-numpad-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(5, var(--key-h));
+    gap: var(--key-gap);
+  }
+
+  .num-tall {
+    grid-row: span 2;
+  }
+
+  .num-wide {
+    grid-column: span 2;
+  }
+
+  .key-cap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 2px 3px;
+    border-radius: 6px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-bottom: 3px solid #020617;
+    color: #e2e8f0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.1;
+    transition: background-color 0.08s ease, border-color 0.08s ease,
+      transform 0.05s ease;
+  }
+
+  .key-sm {
+    font-size: 0.67rem;
+  }
+
+  .key-sub {
+    font-size: 0.62rem;
+    font-weight: 500;
+    color: #94a3b8;
+  }
+
+  .key-label {
+    white-space: nowrap;
+  }
+
+  .key-cap.is-passive {
+    background: transparent;
+    border-style: dashed;
+    border-color: #475569;
+    border-bottom-width: 1px;
+    color: #64748b;
+    cursor: help;
+  }
+
+  .key-cap.is-tested {
+    background: #15803d;
+    border-color: #4ade80;
+    border-bottom-color: #14532d;
+    color: #ffffff;
+  }
+
+  .key-cap.is-tested .key-sub {
+    color: #dcfce7;
+  }
+
+  .key-cap.is-chatter {
+    background: #b45309;
+    border-color: #fcd34d;
+    border-bottom-color: #78350f;
+    color: #ffffff;
+  }
+
+  .key-cap.is-chatter .key-sub {
+    color: #fef3c7;
+  }
+
+  .key-cap.is-active {
+    background: #2563eb;
+    border-color: #93c5fd;
+    border-bottom-width: 1px;
+    color: #ffffff;
+    transform: translateY(2px);
+  }
+
+  .key-cap.is-active .key-sub {
+    color: #dbeafe;
+  }
+
+  /* Log & Input Bawah */
+  .below-grid {
+    align-items: start;
+  }
+
+  .log-card,
+  .mobile-card {
+    gap: 0.65rem;
+  }
+
+  .log-card h3,
+  .mobile-card h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .mobile-card p {
+    margin: 0;
+  }
+
+  .log-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  .key-log {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.6rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
+    align-items: center;
+  }
+
+  :global(.log-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 5px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  :global(.log-chip.is-chatter) {
+    background: var(--color-warn-soft);
+    border-color: #f59e0b;
+    color: var(--color-warn-text);
+  }
+
+  /* Panduan */
+  .guide-card {
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .guide-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .guide-card p {
+    margin: 0;
+    font-size: 0.93rem;
+  }
+
+  .help-card {
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+    border-color: #bfdbfe;
+  }
+</style>
+
+<script>
+  const CHATTER_THRESHOLD_MS = 75;
+  const MAX_LOG_ITEMS = 20;
+
+  const lockToggle = document.getElementById('toggle-lock') as HTMLInputElement | null;
+  const numpadToggle = document.getElementById('toggle-numpad') as HTMLInputElement | null;
+  const numpadEl = document.getElementById('kb-numpad');
+  const resetBtn = document.getElementById('btn-reset-kb') as HTMLButtonElement | null;
+  const mobileInput = document.getElementById('mobile-test-input') as HTMLInputElement | null;
+
+  const lastKeyEl = document.getElementById('last-key-display');
+  const lastCodeEl = document.getElementById('last-code-display');
+  const testedProgressEl = document.getElementById('tested-progress');
+  const activeComboEl = document.getElementById('active-combo');
+  const chatterCountEl = document.getElementById('chatter-count');
+  const chatterBoxEl = document.getElementById('chatter-box');
+  const keyLogEl = document.getElementById('key-log');
+
+  const keyElementMap = new Map<string, HTMLElement>();
+  document.querySelectorAll<HTMLElement>('[data-key-code]').forEach((el) => {
+    const code = el.dataset.keyCode;
+    if (code) keyElementMap.set(code, el);
+  });
+
+  const pressedKeys = new Set<string>();
+  const testedKeys = new Set<string>();
+  const chatterKeys = new Set<string>();
+  const lastKeyUpAt = new Map<string, number>();
+
+  let maxSimultaneous = 0;
+  let chatterEvents = 0;
+  const logEntries: { text: string; isChatter: boolean }[] = [];
+
+  const formatKeyLabel = (event: KeyboardEvent): string => {
+    if (event.code === 'Space' || event.key === ' ') return 'Space';
+    if (event.key.length === 1) return event.key.toUpperCase();
+    return event.key;
+  };
+
+  const getVisibleTotalCount = (): number => {
+    let total = 0;
+    keyElementMap.forEach((el) => {
+      if (!el.closest('[hidden]')) total++;
+    });
+    return total;
+  };
+
+  const updateStats = () => {
+    const total = getVisibleTotalCount();
+    let visibleTested = 0;
+    testedKeys.forEach((code) => {
+      const el = keyElementMap.get(code);
+      if (el && !el.closest('[hidden]')) visibleTested++;
+    });
+
+    const percent = total > 0 ? Math.round((visibleTested / total) * 100) : 0;
+
+    if (testedProgressEl) {
+      testedProgressEl.textContent = `${visibleTested} / ${total} (${percent}%)`;
+    }
+    if (activeComboEl) {
+      activeComboEl.textContent = `${pressedKeys.size} (Maks ${maxSimultaneous})`;
+    }
+    if (chatterCountEl) {
+      chatterCountEl.textContent = String(chatterEvents);
+    }
+    if (chatterBoxEl) {
+      chatterBoxEl.classList.toggle('has-chatter', chatterEvents > 0);
+    }
+  };
+
+  const renderLog = () => {
+    if (!keyLogEl) return;
+    keyLogEl.textContent = '';
+
+    if (logEntries.length === 0) {
+      const empty = document.createElement('span');
+      empty.className = 'subtle';
+      empty.textContent = 'Belum ada tombol yang ditekan.';
+      keyLogEl.appendChild(empty);
+      return;
+    }
+
+    logEntries.forEach((entry) => {
+      const chip = document.createElement('span');
+      chip.className = entry.isChatter ? 'log-chip is-chatter' : 'log-chip';
+      chip.textContent = entry.text;
+      keyLogEl.appendChild(chip);
+    });
+  };
+
+  const markKeyTested = (code: string) => {
+    const el = keyElementMap.get(code);
+    if (!el) return;
+    testedKeys.add(code);
+    el.classList.add('is-tested');
+  };
+
+  const pushLog = (label: string, code: string, isChatter: boolean) => {
+    const text = isChatter ? `${label} (2x!)` : label;
+    logEntries.unshift({ text, isChatter });
+    if (logEntries.length > MAX_LOG_ITEMS) logEntries.pop();
+    renderLog();
+
+    if (lastKeyEl) lastKeyEl.textContent = label;
+    if (lastCodeEl) lastCodeEl.textContent = `code: ${code}`;
+  };
+
+  const isTypingInFallbackInput = (): boolean => {
+    return document.activeElement === mobileInput;
+  };
+
+  const shouldPreventKey = (event: KeyboardEvent): boolean => {
+    if (!lockToggle?.checked || isTypingInFallbackInput()) return false;
+    const blockedCodes = new Set([
+      'Space',
+      'Tab',
+      'ArrowUp',
+      'ArrowDown',
+      'ArrowLeft',
+      'ArrowRight',
+      'Backspace',
+      'AltLeft',
+      'AltRight',
+      'ContextMenu',
+      'F1',
+      'F3',
+      'F5',
+      'F6',
+      'F7',
+      'F10',
+      'F11',
+      'F12',
+    ]);
+    return blockedCodes.has(event.code);
+  };
+
+  window.addEventListener('keydown', (event) => {
+    if (shouldPreventKey(event)) {
+      event.preventDefault();
+    }
+
+    const code = event.code;
+    if (!code) return;
+
+    const el = keyElementMap.get(code);
+    const label = formatKeyLabel(event);
+
+    if (!event.repeat) {
+      const now = performance.now();
+      const prevUp = lastKeyUpAt.get(code);
+      const isFreshPress = !pressedKeys.has(code);
+      const isChatter =
+        isFreshPress && prevUp !== undefined && now - prevUp < CHATTER_THRESHOLD_MS;
+
+      pressedKeys.add(code);
+      if (pressedKeys.size > maxSimultaneous) {
+        maxSimultaneous = pressedKeys.size;
+      }
+
+      if (el) {
+        el.classList.add('is-active');
+        markKeyTested(code);
+        if (isChatter) {
+          chatterKeys.add(code);
+          el.classList.add('is-chatter');
+        }
+      }
+
+      if (isChatter) {
+        chatterEvents++;
+      }
+
+      pushLog(label, code, isChatter);
+      updateStats();
+    }
+  });
+
+  window.addEventListener('keyup', (event) => {
+    const code = event.code;
+    if (!code) return;
+
+    pressedKeys.delete(code);
+    lastKeyUpAt.set(code, performance.now());
+
+    const el = keyElementMap.get(code);
+    if (el) {
+      el.classList.remove('is-active');
+      // Menangani tombol seperti PrintScreen yang kadang hanya memicu keyup
+      if (!testedKeys.has(code)) {
+        markKeyTested(code);
+        pushLog(formatKeyLabel(event), code, false);
+      }
+    }
+
+    updateStats();
+  });
+
+  // Lepas status ditekan saat pindah jendela (misalnya setelah Alt + Tab)
+  window.addEventListener('blur', () => {
+    pressedKeys.forEach((code) => {
+      keyElementMap.get(code)?.classList.remove('is-active');
+    });
+    pressedKeys.clear();
+    updateStats();
+  });
+
+  numpadToggle?.addEventListener('change', () => {
+    if (numpadEl) {
+      numpadEl.hidden = !numpadToggle.checked;
+    }
+    numpadToggle.blur();
+    updateStats();
+  });
+
+  lockToggle?.addEventListener('change', () => {
+    lockToggle.blur();
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    pressedKeys.clear();
+    testedKeys.clear();
+    chatterKeys.clear();
+    lastKeyUpAt.clear();
+    maxSimultaneous = 0;
+    chatterEvents = 0;
+    logEntries.length = 0;
+
+    keyElementMap.forEach((el) => {
+      el.classList.remove('is-active', 'is-tested', 'is-chatter');
+    });
+
+    if (lastKeyEl) lastKeyEl.textContent = 'Menunggu input…';
+    if (lastCodeEl) lastCodeEl.textContent = 'code: —';
+    if (mobileInput) mobileInput.value = '';
+
+    resetBtn.blur();
+    renderLog();
+    updateStats();
+  });
+
+  updateStats();
+</script>

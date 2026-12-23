@@ -18,7 +18,7 @@ const totalCodes = BRAND_TOOLS.reduce(
 
 <Layout
   title="Mini-Tool, Tes Perangkat & Cheat Sheet Teknisi — Zaycomcell Hub"
-  description="Alat tes layar & dead pixel, tes keyboard online, tes speaker & mikrofon, contekan kombinasi tombol Recovery, Fastboot, Download Mode, kode dialer Android per merek, dan checklist instal ulang Windows."
+  description="Alat tes layar & dead pixel, tes keyboard online, tes speaker & mikrofon, tes kamera & webcam, contekan kombinasi tombol Recovery, Fastboot, Download Mode, kode dialer Android per merek, dan checklist instal ulang Windows."
 >
   <section class="page-head">
     <div class="container">
@@ -31,7 +31,7 @@ const totalCodes = BRAND_TOOLS.reduce(
       </p>
 
       <div class="summary-chips" aria-label="Ringkasan utilitas">
-        <span class="badge badge-accent">3 alat uji browser</span>
+        <span class="badge badge-accent">4 alat uji browser</span>
         <span class="badge">{BRAND_TOOLS.length} merek HP</span>
         <span class="badge badge-accent">{totalCodes} kode dialer</span>
         <span class="badge badge-success">{totalChecklistItems} poin checklist</span>
@@ -126,6 +126,31 @@ const totalCodes = BRAND_TOOLS.reduce(
           <div class="card-footer">
             <a class="btn btn-primary btn-sm" href="/tes-audio/">
               Buka Tes Audio →
+            </a>
+          </div>
+        </article>
+
+        <article class="card card-interactive interactive-card interactive-card-indigo">
+          <div class="interactive-card-head">
+            <span class="badge">Kamera &amp; Webcam</span>
+            <span class="subtle">100% Lokal</span>
+          </div>
+
+          <h3>Tes Kamera &amp; Webcam</h3>
+          <p class="muted">
+            Cek kamera depan/belakang HP atau webcam laptop lengkap dengan resolusi aktual, FPS,
+            garis bantu grid 3×3, mode cermin, dan jepret foto tes tanpa unggah ke server.
+          </p>
+
+          <div class="interactive-meta-tags">
+            <span class="meta-tag">Info Resolusi &amp; FPS</span>
+            <span class="meta-tag">Grid 3×3</span>
+            <span class="meta-tag">Foto Tes PNG</span>
+          </div>
+
+          <div class="card-footer">
+            <a class="btn btn-dark btn-sm" href="/tes-kamera/">
+              Buka Tes Kamera →
             </a>
           </div>
         </article>
@@ -455,12 +480,6 @@ const totalCodes = BRAND_TOOLS.reduce(
     }
   }
 
-  @media (min-width: 1024px) {
-    .interactive-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
   .interactive-card {
     gap: 0.7rem;
     padding: 1.35rem;
@@ -477,6 +496,10 @@ const totalCodes = BRAND_TOOLS.reduce(
 
   .interactive-card-success {
     border-top-color: var(--color-wa);
+  }
+
+  .interactive-card-indigo {
+    border-top-color: #6366f1;
   }
 
   .interactive-card h3 {

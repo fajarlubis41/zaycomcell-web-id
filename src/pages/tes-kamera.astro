@@ -1,0 +1,1128 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Tes Kamera & Webcam Online — Zaycomcell Hub"
+  description="Alat interaktif gratis di browser untuk cek kamera depan/belakang HP dan webcam laptop, resolusi aktual, FPS, grid 3x3, serta foto tes lokal tanpa unggah ke server."
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="badge badge-accent">Alat Interaktif Browser · 100% Lokal</span>
+      <h1>Tes Kamera &amp; Webcam Online</h1>
+      <p class="section-lead">
+        Uji kualitas kamera depan/belakang HP atau webcam laptop langsung dari browser. Cek
+        resolusi aktual, FPS, titik fokus, dan potensi bercak lensa tanpa mengunggah foto ke
+        server mana pun.
+      </p>
+
+      <div class="head-actions">
+        <a class="btn btn-outline btn-sm" href="/tools/">← Kembali ke Cheat Sheet</a>
+        <a class="btn btn-outline btn-sm" href="/tes-layar/">Tes Layar →</a>
+        <a class="btn btn-outline btn-sm" href="/tes-keyboard/">Tes Keyboard →</a>
+        <a class="btn btn-outline btn-sm" href="/tes-audio/">Tes Audio →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel Info & Preview Kamera -->
+  <section class="section section-tight">
+    <div class="container">
+      <!-- Info Stream Aktual -->
+      <div class="spec-strip" aria-live="polite" aria-label="Informasi kamera aktif">
+        <div class="spec-item">
+          <span class="spec-item-label">Status Kamera</span>
+          <strong id="cam-status-text" class="spec-item-value">Nonaktif</strong>
+        </div>
+        <div class="spec-item">
+          <span class="spec-item-label">Resolusi Aktual</span>
+          <strong id="cam-resolution-text" class="spec-item-value">—</strong>
+        </div>
+        <div class="spec-item">
+          <span class="spec-item-label">Frame Rate (FPS)</span>
+          <strong id="cam-fps-text" class="spec-item-value">—</strong>
+        </div>
+        <div class="spec-item">
+          <span class="spec-item-label">Rasio Aspek</span>
+          <strong id="cam-ratio-text" class="spec-item-value">—</strong>
+        </div>
+      </div>
+
+      <!-- Area Preview Kamera -->
+      <div class="card cam-panel">
+        <div id="cam-stage" class="cam-stage">
+          <video
+            id="cam-video"
+            class="cam-video"
+            autoplay
+            playsinline
+            muted
+          ></video>
+
+          <!-- Garis Bantu Grid 3x3 -->
+          <div id="cam-grid" class="cam-grid" aria-hidden="true" hidden>
+            <span class="grid-line grid-v1"></span>
+            <span class="grid-line grid-v2"></span>
+            <span class="grid-line grid-h1"></span>
+            <span class="grid-line grid-h2"></span>
+          </div>
+
+          <!-- Placeholder Saat Kamera Mati -->
+          <div id="cam-placeholder" class="cam-placeholder">
+            <div class="placeholder-icon" aria-hidden="true">
+              <svg
+                width="36"
+                height="36"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+            </div>
+            <p class="placeholder-title">Kamera belum diaktifkan</p>
+            <p class="placeholder-sub">
+              Klik tombol <strong>Aktifkan Kamera</strong> lalu izinkan akses kamera pada browser.
+            </p>
+          </div>
+
+          <!-- Tombol Keluar Saat Mode Fullscreen -->
+          <button
+            id="cam-fs-exit"
+            type="button"
+            class="fs-exit-btn"
+            hidden
+          >
+            Keluar Fullscreen ×
+          </button>
+        </div>
+
+        <!-- Bar Kontrol Utama -->
+        <div class="cam-controls">
+          <div class="control-row-actions">
+            <button id="cam-start" type="button" class="btn btn-primary btn-sm">
+              Aktifkan Kamera
+            </button>
+            <button id="cam-switch" type="button" class="btn btn-outline btn-sm" disabled>
+              Ganti Kamera
+            </button>
+            <button id="cam-snap" type="button" class="btn btn-dark btn-sm" disabled>
+              Ambil Foto Tes
+            </button>
+            <button id="cam-torch" type="button" class="btn btn-outline btn-sm" hidden>
+              Flash: Mati
+            </button>
+            <button id="cam-fullscreen" type="button" class="btn btn-outline btn-sm" disabled>
+              Layar Penuh
+            </button>
+            <button id="cam-stop" type="button" class="btn btn-outline btn-sm" disabled>
+              Matikan
+            </button>
+          </div>
+
+          <div class="control-row-settings">
+            <div class="field-inline">
+              <label class="form-label" for="cam-select">Perangkat Kamera</label>
+              <select id="cam-select" class="form-control" disabled>
+                <option value="">Otomatis (Default perangkat)</option>
+              </select>
+            </div>
+
+            <div class="field-inline">
+              <label class="form-label" for="cam-preset">Target Resolusi</label>
+              <select id="cam-preset" class="form-control">
+                <option value="auto">Otomatis / Maksimal Bawaan</option>
+                <option value="hd">HD (1280 × 720)</option>
+                <option value="fhd">Full HD (1920 × 1080)</option>
+                <option value="vga">VGA (640 × 480)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-row-toggles">
+            <label class="toggle-item">
+              <input id="cam-mirror" type="checkbox" checked />
+              <span>Efek Cermin (Mirror)</span>
+            </label>
+
+            <label class="toggle-item">
+              <input id="cam-grid-toggle" type="checkbox" />
+              <span>Tampilkan Grid 3×3</span>
+            </label>
+
+            <span id="cam-active-label" class="subtle device-note">
+              Semua video hanya diproses di perangkat ini.
+            </span>
+          </div>
+
+          <div id="cam-error" class="inline-alert is-warn" role="alert" hidden></div>
+        </div>
+      </div>
+
+      <!-- Hasil Jepretan Foto Tes -->
+      <div id="snap-box" class="card snap-box" hidden>
+        <div class="snap-head">
+          <div>
+            <h3>Hasil Foto Tes (Lokal)</h3>
+            <span id="snap-meta" class="subtle">—</span>
+          </div>
+
+          <div class="snap-actions">
+            <a id="snap-download" class="btn btn-primary btn-sm" download="tes-kamera-zaycomcell.png">
+              Unduh PNG
+            </a>
+            <button id="snap-clear" type="button" class="btn btn-outline btn-sm">
+              Hapus Foto
+            </button>
+          </div>
+        </div>
+
+        <div class="snap-preview-wrap">
+          <img id="snap-preview" class="snap-preview" alt="Hasil foto pengujian kamera" />
+        </div>
+
+        <p class="subtle snap-note">
+          Foto hanya disimpan sementara di memori browser tab ini dan otomatis hilang saat halaman
+          ditutup atau dimuat ulang.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panduan Membaca Hasil Tes -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Panduan Membaca Hasil Tes Kamera</h2>
+        <p class="section-lead">
+          Tips singkat untuk membedakan kaca lensa kotor, gangguan fokus, atau masalah privasi
+          sistem sebelum membongkar perangkat.
+        </p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card guide-card">
+          <h3>Bercak, Kabut, atau Bintik Hitam</h3>
+          <p class="muted">
+            Arahkan kamera ke dinding putih atau latar terang polos lalu tekan
+            <strong>Layar Penuh</strong>. Bintik abu-abu/hitam yang tidak ikut bergerak saat kamera
+            digeser menandakan debu di dalam lensa, jamur, atau goresan pada kaca pelindung.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Gambar Buram atau Gagal Fokus</h3>
+          <p class="muted">
+            Bersihkan kaca kamera dari bekas sidik jari terlebih dahulu, lalu arahkan ke teks
+            berjarak 15–30 cm dan kemudian ke objek jauh. Pada kamera belakang HP yang fokusnya
+            bergetar atau terus buram, motor <em>autofocus</em> kemungkinan bermasalah.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Kamera Gelap atau Tidak Terdeteksi</h3>
+          <p class="muted">
+            Di laptop, pastikan penutup lensa fisik (<em>privacy shutter</em>) terbuka dan kunci
+            kamera di keyboard (<code>Fn</code> + ikon kamera) tidak aktif. Tutup juga aplikasi
+            lain seperti Zoom, Meet, atau WhatsApp yang mungkin sedang memakai kamera.
+          </p>
+        </article>
+
+        <article class="card guide-card help-card">
+          <h3>Perlu Pengecekan Modul Kamera?</h3>
+          <p class="muted">
+            Jika kamera tetap gelap, muncul garis ungu/hijau, atau gagal dibuka setelah dicek di
+            browser lain, kirim detail tipe HP atau laptopnya lewat halaman Jasa.
+          </p>
+          <a class="btn btn-primary btn-sm" href="/jasa/?layanan=servis-hp">
+            Konsultasi Servis
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: 2.35rem 1.85rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-head h1 {
+    margin-top: 0.7rem;
+  }
+
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.15rem;
+  }
+
+  .section-tight {
+    padding-block: 2rem 2.75rem;
+  }
+
+  .section-alt {
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-border);
+  }
+
+  /* Strip Info Aktual */
+  .spec-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .spec-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .spec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .spec-item-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+  }
+
+  .spec-item-value {
+    font-family: var(--font-mono);
+    font-size: 0.98rem;
+    color: var(--color-text);
+  }
+
+  .spec-item-value.is-live {
+    color: var(--color-wa-hover);
+  }
+
+  /* Panel Preview Kamera */
+  .cam-panel {
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .cam-panel {
+      padding: 1.25rem;
+    }
+  }
+
+  .cam-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 240px;
+    max-height: 68vh;
+    border-radius: var(--radius-md);
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cam-stage:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+  }
+
+  .cam-video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background: #020617;
+  }
+
+  .cam-video.is-mirrored {
+    transform: scaleX(-1);
+  }
+
+  /* Garis Bantu Grid 3x3 */
+  .cam-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .cam-grid[hidden] {
+    display: none;
+  }
+
+  .grid-line {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.48);
+    box-shadow: 0 0 2px rgba(0, 0, 0, 0.55);
+  }
+
+  .grid-v1,
+  .grid-v2 {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+
+  .grid-v1 {
+    left: 33.3333%;
+  }
+
+  .grid-v2 {
+    left: 66.6666%;
+  }
+
+  .grid-h1,
+  .grid-h2 {
+    left: 0;
+    right: 0;
+    height: 1px;
+  }
+
+  .grid-h1 {
+    top: 33.3333%;
+  }
+
+  .grid-h2 {
+    top: 66.6666%;
+  }
+
+  /* Placeholder Kamera Mati */
+  .cam-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 1.5rem;
+    text-align: center;
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+
+  .cam-placeholder[hidden] {
+    display: none;
+  }
+
+  .placeholder-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #93c5fd;
+    margin-bottom: 0.25rem;
+  }
+
+  .placeholder-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .placeholder-sub {
+    margin: 0;
+    max-width: 40ch;
+    font-size: 0.88rem;
+    color: #94a3b8;
+    line-height: 1.45;
+  }
+
+  .fs-exit-btn {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    z-index: 10000;
+    padding: 0.48rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid rgba(254, 202, 202, 0.5);
+    background: rgba(220, 38, 38, 0.9);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .fs-exit-btn[hidden] {
+    display: none;
+  }
+
+  /* Kontrol */
+  .cam-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .control-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .control-row-actions .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .control-row-settings {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 680px) {
+    .control-row-settings {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .field-inline {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .field-inline .form-label {
+    margin-bottom: 0;
+  }
+
+  .control-row-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding-top: 0.2rem;
+  }
+
+  .toggle-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .toggle-item input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  .device-note {
+    margin-left: auto;
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 720px) {
+    .device-note {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+
+  .inline-alert {
+    padding: 0.72rem 0.88rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.87rem;
+    line-height: 1.45;
+  }
+
+  .inline-alert[hidden] {
+    display: none;
+  }
+
+  .inline-alert.is-warn {
+    background: var(--color-warn-soft);
+    border: 1px solid #fde68a;
+    color: var(--color-warn-text);
+  }
+
+  /* Hasil Foto Tes */
+  .snap-box {
+    margin-top: 1.25rem;
+    gap: 0.85rem;
+    padding: 1.25rem;
+  }
+
+  .snap-box[hidden] {
+    display: none;
+  }
+
+  .snap-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .snap-head h3 {
+    margin: 0 0 0.15rem;
+    font-size: 1.08rem;
+  }
+
+  .snap-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .snap-preview-wrap {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: #0f172a;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    max-height: 460px;
+  }
+
+  .snap-preview {
+    max-width: 100%;
+    max-height: 460px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .snap-note {
+    margin: 0;
+    font-size: 0.8rem;
+  }
+
+  /* Panduan */
+  .guide-card {
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .guide-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .guide-card p {
+    margin: 0;
+    font-size: 0.93rem;
+  }
+
+  .help-card {
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+    border-color: #bfdbfe;
+  }
+</style>
+
+<script>
+  type FacingMode = 'user' | 'environment';
+  type ResolutionPreset = 'auto' | 'hd' | 'fhd' | 'vga';
+  type ExtendedCapabilities = MediaTrackCapabilities & { torch?: boolean };
+  type VideoWithRvfc = HTMLVideoElement & {
+    requestVideoFrameCallback?: (cb: (now: number) => void) => number;
+    cancelVideoFrameCallback?: (handle: number) => void;
+  };
+
+  const stageEl = document.getElementById('cam-stage');
+  const videoEl = document.getElementById('cam-video') as VideoWithRvfc | null;
+  const placeholderEl = document.getElementById('cam-placeholder');
+  const gridOverlayEl = document.getElementById('cam-grid');
+  const fsExitBtn = document.getElementById('cam-fs-exit') as HTMLButtonElement | null;
+
+  const statusTextEl = document.getElementById('cam-status-text');
+  const resolutionTextEl = document.getElementById('cam-resolution-text');
+  const fpsTextEl = document.getElementById('cam-fps-text');
+  const ratioTextEl = document.getElementById('cam-ratio-text');
+  const activeLabelEl = document.getElementById('cam-active-label');
+  const errorEl = document.getElementById('cam-error');
+
+  const startBtn = document.getElementById('cam-start') as HTMLButtonElement | null;
+  const switchBtn = document.getElementById('cam-switch') as HTMLButtonElement | null;
+  const snapBtn = document.getElementById('cam-snap') as HTMLButtonElement | null;
+  const torchBtn = document.getElementById('cam-torch') as HTMLButtonElement | null;
+  const fsBtn = document.getElementById('cam-fullscreen') as HTMLButtonElement | null;
+  const stopBtn = document.getElementById('cam-stop') as HTMLButtonElement | null;
+
+  const deviceSelect = document.getElementById('cam-select') as HTMLSelectElement | null;
+  const presetSelect = document.getElementById('cam-preset') as HTMLSelectElement | null;
+  const mirrorToggle = document.getElementById('cam-mirror') as HTMLInputElement | null;
+  const gridToggle = document.getElementById('cam-grid-toggle') as HTMLInputElement | null;
+
+  const snapBox = document.getElementById('snap-box');
+  const snapPreview = document.getElementById('snap-preview') as HTMLImageElement | null;
+  const snapMeta = document.getElementById('snap-meta');
+  const snapDownload = document.getElementById('snap-download') as HTMLAnchorElement | null;
+  const snapClearBtn = document.getElementById('snap-clear') as HTMLButtonElement | null;
+
+  let activeStream: MediaStream | null = null;
+  let videoInputs: MediaDeviceInfo[] = [];
+  let preferredFacing: FacingMode = 'user';
+  let activeDeviceId = '';
+  let torchEnabled = false;
+  let snapshotObjectUrl: string | null = null;
+
+  let rvfcHandle: number | undefined;
+  let fpsFrameCount = 0;
+  let fpsWindowStart = 0;
+
+  const showError = (message: string) => {
+    if (!errorEl) return;
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+  };
+
+  const clearError = () => {
+    if (!errorEl) return;
+    errorEl.hidden = true;
+    errorEl.textContent = '';
+  };
+
+  const formatAspectRatio = (width: number, height: number): string => {
+    if (width <= 0 || height <= 0) return '—';
+    const ratio = width / height;
+    const common: [number, string][] = [
+      [16 / 9, '16:9'],
+      [4 / 3, '4:3'],
+      [16 / 10, '16:10'],
+      [9 / 16, '9:16'],
+      [3 / 4, '3:4'],
+      [1, '1:1'],
+      [21 / 9, '21:9'],
+    ];
+    for (const [value, label] of common) {
+      if (Math.abs(ratio - value) < 0.03) return label;
+    }
+
+    const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+    const divisor = gcd(width, height);
+    const rw = Math.round(width / divisor);
+    const rh = Math.round(height / divisor);
+    if (rw <= 25 && rh <= 25) return `${rw}:${rh}`;
+    return `${ratio.toFixed(2)}:1`;
+  };
+
+  const updateMirrorClass = () => {
+    if (!videoEl || !mirrorToggle) return;
+    videoEl.classList.toggle('is-mirrored', mirrorToggle.checked);
+  };
+
+  const stopFpsMonitor = () => {
+    if (videoEl && rvfcHandle !== undefined && typeof videoEl.cancelVideoFrameCallback === 'function') {
+      videoEl.cancelVideoFrameCallback(rvfcHandle);
+    }
+    rvfcHandle = undefined;
+    fpsFrameCount = 0;
+    fpsWindowStart = 0;
+  };
+
+  const startFpsMonitor = (fallbackFps?: number) => {
+    stopFpsMonitor();
+    if (!videoEl) return;
+
+    if (typeof videoEl.requestVideoFrameCallback === 'function') {
+      const onFrame = (now: number) => {
+        if (!activeStream) return;
+        if (fpsWindowStart === 0) {
+          fpsWindowStart = now;
+          fpsFrameCount = 0;
+        } else {
+          fpsFrameCount++;
+          const elapsed = now - fpsWindowStart;
+          if (elapsed >= 1000) {
+            const fps = Math.round((fpsFrameCount * 1000) / elapsed);
+            if (fpsTextEl) fpsTextEl.textContent = `${fps} fps`;
+            fpsWindowStart = now;
+            fpsFrameCount = 0;
+          }
+        }
+        rvfcHandle = videoEl.requestVideoFrameCallback?.(onFrame);
+      };
+      rvfcHandle = videoEl.requestVideoFrameCallback(onFrame);
+    } else if (fallbackFps && fpsTextEl) {
+      fpsTextEl.textContent = `~${Math.round(fallbackFps)} fps`;
+    } else if (fpsTextEl) {
+      fpsTextEl.textContent = 'Aktif';
+    }
+  };
+
+  const updateStreamSpecs = () => {
+    if (!videoEl || !activeStream) return;
+    const track = activeStream.getVideoTracks()[0];
+    const settings = track?.getSettings?.();
+    const width = videoEl.videoWidth || settings?.width || 0;
+    const height = videoEl.videoHeight || settings?.height || 0;
+
+    if (resolutionTextEl) {
+      resolutionTextEl.textContent = width > 0 && height > 0 ? `${width} × ${height} px` : 'Memuat…';
+    }
+    if (ratioTextEl) {
+      ratioTextEl.textContent = formatAspectRatio(width, height);
+    }
+    if (fpsTextEl && settings?.frameRate && fpsWindowStart === 0) {
+      fpsTextEl.textContent = `~${Math.round(settings.frameRate)} fps`;
+    }
+    if (activeLabelEl) {
+      activeLabelEl.textContent = track?.label || 'Semua video hanya diproses di perangkat ini.';
+    }
+  };
+
+  const updateTorchButton = () => {
+    if (!torchBtn) return;
+    const track = activeStream?.getVideoTracks()[0];
+    let hasTorch = false;
+    if (track && typeof track.getCapabilities === 'function') {
+      try {
+        const caps = track.getCapabilities() as ExtendedCapabilities;
+        hasTorch = caps.torch === true;
+      } catch {
+        hasTorch = false;
+      }
+    }
+    torchEnabled = false;
+    torchBtn.hidden = !hasTorch;
+    torchBtn.textContent = 'Flash: Mati';
+  };
+
+  const updateDeviceList = async (selectedId?: string) => {
+    if (!deviceSelect || !navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      videoInputs = devices.filter((d) => d.kind === 'videoinput');
+      deviceSelect.textContent = '';
+
+      if (videoInputs.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Tidak ada kamera terdeteksi';
+        deviceSelect.appendChild(opt);
+        deviceSelect.disabled = true;
+        return;
+      }
+
+      videoInputs.forEach((dev, idx) => {
+        const opt = document.createElement('option');
+        opt.value = dev.deviceId;
+        opt.textContent = dev.label || `Kamera ${idx + 1}`;
+        if (selectedId && dev.deviceId === selectedId) {
+          opt.selected = true;
+        }
+        deviceSelect.appendChild(opt);
+      });
+
+      deviceSelect.disabled = videoInputs.length <= 1;
+    } catch {
+      // Abaikan jika enumerasi gagal
+    }
+  };
+
+  const setActiveUi = (isLive: boolean) => {
+    if (placeholderEl) placeholderEl.hidden = isLive;
+    if (startBtn) startBtn.disabled = isLive;
+    if (stopBtn) stopBtn.disabled = !isLive;
+    if (snapBtn) snapBtn.disabled = !isLive;
+    if (fsBtn) fsBtn.disabled = !isLive;
+    if (switchBtn) switchBtn.disabled = !isLive;
+    if (statusTextEl) {
+      statusTextEl.textContent = isLive ? 'Aktif' : 'Nonaktif';
+      statusTextEl.classList.toggle('is-live', isLive);
+    }
+  };
+
+  const releaseStream = () => {
+    stopFpsMonitor();
+    if (activeStream) {
+      activeStream.getTracks().forEach((track) => track.stop());
+      activeStream = null;
+    }
+    if (videoEl) {
+      videoEl.srcObject = null;
+    }
+    torchEnabled = false;
+    if (torchBtn) {
+      torchBtn.hidden = true;
+      torchBtn.textContent = 'Flash: Mati';
+    }
+  };
+
+  const stopCamera = () => {
+    releaseStream();
+    if (document.fullscreenElement === stageEl && typeof document.exitFullscreen === 'function') {
+      document.exitFullscreen().catch(() => {});
+    }
+    setActiveUi(false);
+    if (resolutionTextEl) resolutionTextEl.textContent = '—';
+    if (fpsTextEl) fpsTextEl.textContent = '—';
+    if (ratioTextEl) ratioTextEl.textContent = '—';
+    if (activeLabelEl) activeLabelEl.textContent = 'Semua video hanya diproses di perangkat ini.';
+  };
+
+  const getPresetConstraints = (preset: ResolutionPreset): MediaTrackConstraints => {
+    if (preset === 'hd') return { width: { ideal: 1280 }, height: { ideal: 720 } };
+    if (preset === 'fhd') return { width: { ideal: 1920 }, height: { ideal: 1080 } };
+    if (preset === 'vga') return { width: { ideal: 640 }, height: { ideal: 480 } };
+    return {};
+  };
+
+  const formatCameraError = (err: unknown): string => {
+    const name = err instanceof DOMException ? err.name : '';
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+      return 'Izin kamera ditolak. Klik ikon setelan/gembok di sebelah alamat web, ubah Kamera ke Izinkan, lalu coba lagi.';
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      return 'Tidak ada kamera yang terdeteksi pada perangkat ini. Pastikan webcam sudah terpasang.';
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError') {
+      return 'Kamera sedang digunakan aplikasi lain (misalnya Zoom, Meet, atau aplikasi Kamera). Tutup aplikasi tersebut lalu coba lagi.';
+    }
+    if (name === 'OverconstrainedError') {
+      return 'Target resolusi yang dipilih tidak didukung oleh kamera ini. Coba ganti ke Otomatis.';
+    }
+    return 'Gagal membuka kamera. Pastikan halaman dibuka melalui HTTPS dan browser mendukung akses kamera.';
+  };
+
+  const startCamera = async (opts?: { deviceId?: string; facingMode?: FacingMode }) => {
+    clearError();
+
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+      showError('Browser ini membatasi akses kamera (halaman harus dibuka lewat HTTPS di browser modern).');
+      return;
+    }
+
+    releaseStream();
+
+    const preset = (presetSelect?.value ?? 'auto') as ResolutionPreset;
+    const videoConstraints: MediaTrackConstraints = {
+      ...getPresetConstraints(preset),
+    };
+
+    if (opts?.deviceId) {
+      videoConstraints.deviceId = { exact: opts.deviceId };
+    } else {
+      videoConstraints.facingMode = { ideal: opts?.facingMode ?? preferredFacing };
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: videoConstraints,
+        audio: false,
+      });
+
+      activeStream = stream;
+      const track = stream.getVideoTracks()[0];
+      const settings = track?.getSettings?.();
+
+      activeDeviceId = settings?.deviceId ?? opts?.deviceId ?? '';
+      if (settings?.facingMode === 'environment' || settings?.facingMode === 'user') {
+        preferredFacing = settings.facingMode;
+        if (mirrorToggle) {
+          mirrorToggle.checked = settings.facingMode !== 'environment';
+        }
+      } else if (opts?.facingMode) {
+        preferredFacing = opts.facingMode;
+        if (mirrorToggle) {
+          mirrorToggle.checked = opts.facingMode !== 'environment';
+        }
+      }
+      updateMirrorClass();
+
+      if (videoEl) {
+        videoEl.srcObject = stream;
+        await videoEl.play().catch(() => {});
+      }
+
+      setActiveUi(true);
+      await updateDeviceList(activeDeviceId);
+      updateTorchButton();
+      updateStreamSpecs();
+      startFpsMonitor(settings?.frameRate);
+    } catch (err) {
+      showError(formatCameraError(err));
+      stopCamera();
+    }
+  };
+
+  const switchCamera = () => {
+    if (!activeStream) return;
+
+    if (videoInputs.length >= 2) {
+      const currentIdx = videoInputs.findIndex((d) => d.deviceId === activeDeviceId);
+      const nextIdx = currentIdx >= 0 ? (currentIdx + 1) % videoInputs.length : 0;
+      const nextDevice = videoInputs[nextIdx];
+      if (nextDevice?.deviceId) {
+        void startCamera({ deviceId: nextDevice.deviceId });
+        return;
+      }
+    }
+
+    const nextFacing: FacingMode = preferredFacing === 'user' ? 'environment' : 'user';
+    void startCamera({ facingMode: nextFacing });
+  };
+
+  const toggleTorch = async () => {
+    const track = activeStream?.getVideoTracks()[0];
+    if (!track || !torchBtn) return;
+
+    const nextState = !torchEnabled;
+    try {
+      await track.applyConstraints({
+        advanced: [{ torch: nextState } as MediaTrackConstraintSet],
+      });
+      torchEnabled = nextState;
+      torchBtn.textContent = torchEnabled ? 'Flash: Nyala' : 'Flash: Mati';
+    } catch {
+      showError('Kamera ini tidak mengizinkan kontrol flash dari browser.');
+    }
+  };
+
+  const takeSnapshot = () => {
+    if (!videoEl || !activeStream || !snapBox || !snapPreview || !snapDownload || !snapMeta) return;
+    const width = videoEl.videoWidth;
+    const height = videoEl.videoHeight;
+    if (width === 0 || height === 0) {
+      showError('Gambar kamera belum siap. Tunggu sebentar hingga preview tampil lalu coba lagi.');
+      return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    if (mirrorToggle?.checked) {
+      ctx.translate(width, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(videoEl, 0, 0, width, height);
+
+    const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const filename = `tes-kamera-${timestamp}.png`;
+
+    const applySnapshotUrl = (url: string) => {
+      if (snapshotObjectUrl) {
+        URL.revokeObjectURL(snapshotObjectUrl);
+        snapshotObjectUrl = null;
+      }
+      if (url.startsWith('blob:')) snapshotObjectUrl = url;
+      snapPreview.src = url;
+      snapDownload.href = url;
+      snapDownload.download = filename;
+      snapMeta.textContent = `Resolusi ${width} × ${height} px (${formatAspectRatio(width, height)})`;
+      snapBox.hidden = false;
+      snapBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    if (typeof canvas.toBlob === 'function') {
+      canvas.toBlob((blob) => {
+        if (blob) {
+          applySnapshotUrl(URL.createObjectURL(blob));
+        } else {
+          applySnapshotUrl(canvas.toDataURL('image/png'));
+        }
+      }, 'image/png');
+    } else {
+      applySnapshotUrl(canvas.toDataURL('image/png'));
+    }
+  };
+
+  const clearSnapshot = () => {
+    if (snapshotObjectUrl) {
+      URL.revokeObjectURL(snapshotObjectUrl);
+      snapshotObjectUrl = null;
+    }
+    if (snapPreview) snapPreview.removeAttribute('src');
+    if (snapDownload) snapDownload.removeAttribute('href');
+    if (snapBox) snapBox.hidden = true;
+  };
+
+  const toggleFullscreen = () => {
+    if (!stageEl) return;
+    if (document.fullscreenElement === stageEl) {
+      document.exitFullscreen?.().catch(() => {});
+    } else if (typeof stageEl.requestFullscreen === 'function') {
+      stageEl.requestFullscreen().catch(() => {
+        showError('Browser ini membatasi mode layar penuh pada elemen kamera.');
+      });
+    } else {
+      showError('Browser ini tidak mendukung mode layar penuh untuk preview kamera.');
+    }
+  };
+
+  // Event Listeners
+  videoEl?.addEventListener('loadedmetadata', updateStreamSpecs);
+  videoEl?.addEventListener('resize', updateStreamSpecs);
+
+  startBtn?.addEventListener('click', () => {
+    const selectedId = deviceSelect?.value;
+    void startCamera(selectedId ? { deviceId: selectedId } : { facingMode: preferredFacing });
+  });
+  stopBtn?.addEventListener('click', stopCamera);
+  switchBtn?.addEventListener('click', switchCamera);
+  snapBtn?.addEventListener('click', takeSnapshot);
+  snapClearBtn?.addEventListener('click', clearSnapshot);
+  torchBtn?.addEventListener('click', () => {
+    void toggleTorch();
+  });
+  fsBtn?.addEventListener('click', toggleFullscreen);
+  fsExitBtn?.addEventListener('click', () => {
+    document.exitFullscreen?.().catch(() => {});
+  });
+
+  deviceSelect?.addEventListener('change', () => {
+    if (activeStream && deviceSelect.value) {
+      void startCamera({ deviceId: deviceSelect.value });
+    }
+  });
+
+  presetSelect?.addEventListener('change', () => {
+    if (activeStream) {
+      void startCamera(activeDeviceId ? { deviceId: activeDeviceId } : { facingMode: preferredFacing });
+    }
+  });
+
+  mirrorToggle?.addEventListener('change', updateMirrorClass);
+  gridToggle?.addEventListener('change', () => {
+    if (gridOverlayEl) gridOverlayEl.hidden = !gridToggle.checked;
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    const isFs = document.fullscreenElement === stageEl;
+    if (fsExitBtn) fsExitBtn.hidden = !isFs;
+  });
+
+  window.addEventListener('pagehide', () => {
+    releaseStream();
+    clearSnapshot();
+  });
+
+  updateMirrorClass();
+</script>

@@ -1,0 +1,1527 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+interface MouseButtonMeta {
+  id: number;
+  name: string;
+  code: string;
+  note: string;
+}
+
+const BUTTON_LIST: MouseButtonMeta[] = [
+  { id: 0, name: 'Klik Kiri', code: 'LMB', note: 'Tombol utama' },
+  { id: 1, name: 'Klik Tengah (Wheel)', code: 'MMB', note: 'Tekan roda scroll' },
+  { id: 2, name: 'Klik Kanan', code: 'RMB', note: 'Menu konteks' },
+  { id: 3, name: 'Samping Belakang', code: 'Back', note: 'Thumb button bawah' },
+  { id: 4, name: 'Samping Depan', code: 'Fwd', note: 'Thumb button atas' },
+];
+---
+
+<Layout
+  title="Tes Mouse, Double-Click & Scroll Wheel Online — Zaycomcell Hub"
+  description="Alat tes mouse gratis di browser untuk cek tombol kiri, kanan, tengah, samping, deteksi double-click liar (switch chatter), scroll wheel loncat, drag, dan polling rate."
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="badge badge-accent">Alat Interaktif Browser · Laptop &amp; PC</span>
+      <h1>Tes Mouse &amp; Double-Click Online</h1>
+      <p class="section-lead">
+        Uji seluruh tombol mouse, deteksi gejala <em>double-click</em> liar akibat switch aus,
+        cek <em>scroll wheel</em> loncat, serta tes kestabilan <em>drag</em> langsung dari
+        browser.
+      </p>
+
+      <div class="head-actions">
+        <a class="btn btn-outline btn-sm" href="/tools/">← Kembali ke Cheat Sheet</a>
+        <a class="btn btn-outline btn-sm" href="/tes-keyboard/">Tes Keyboard →</a>
+        <a class="btn btn-outline btn-sm" href="/tes-layar/">Tes Layar →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel Pengujian Utama -->
+  <section class="section section-tight">
+    <div class="container">
+      <!-- Ringkasan Statistik Real-Time -->
+      <div class="stat-strip" aria-live="polite">
+        <div class="stat-box">
+          <span class="stat-label">Total Klik</span>
+          <strong id="stat-total-clicks" class="stat-value">0</strong>
+          <span id="stat-last-btn" class="stat-sub">Menunggu klik…</span>
+        </div>
+
+        <div id="stat-chatter-box" class="stat-box">
+          <span class="stat-label">Double-Click Liar</span>
+          <strong id="stat-chatter-count" class="stat-value">0</strong>
+          <span id="stat-chatter-sub" class="stat-sub">Batas &lt; 80 ms</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="stat-label">Jeda Klik Tercepat</span>
+          <strong id="stat-fastest-ms" class="stat-value">—</strong>
+          <span class="stat-sub">Lepas → tekan ulang</span>
+        </div>
+
+        <div id="stat-scroll-box" class="stat-box">
+          <span class="stat-label">Scroll Wheel (↑ / ↓)</span>
+          <strong id="stat-scroll-total" class="stat-value">0 / 0</strong>
+          <span id="stat-scroll-reverse" class="stat-sub">Balik arah: 0</span>
+        </div>
+      </div>
+
+      <!-- Toolbar Kontrol -->
+      <div class="card mouse-toolbar">
+        <div class="toolbar-controls">
+          <label class="inline-select">
+            <span>Sensitivitas double-click:</span>
+            <select id="threshold-select" class="form-control form-control-compact">
+              <option value="60">&lt; 60 ms (ketat)</option>
+              <option value="80" selected>&lt; 80 ms (standar)</option>
+              <option value="100">&lt; 100 ms (sensitif)</option>
+              <option value="120">&lt; 120 ms (sangat sensitif)</option>
+            </select>
+          </label>
+
+          <label class="toggle-item">
+            <input id="toggle-lock-scroll" type="checkbox" checked />
+            <span>Kunci scroll halaman di area uji</span>
+          </label>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="legend" aria-label="Keterangan warna tombol">
+            <span class="legend-chip"><i class="dot dot-idle"></i> Belum</span>
+            <span class="legend-chip"><i class="dot dot-active"></i> Ditekan</span>
+            <span class="legend-chip"><i class="dot dot-ok"></i> Normal</span>
+            <span class="legend-chip"><i class="dot dot-chatter"></i> Double</span>
+          </div>
+
+          <button id="btn-reset-mouse" type="button" class="btn btn-outline btn-sm">
+            Reset Tes
+          </button>
+        </div>
+      </div>
+
+      <!-- Area Uji Klik & Tabel Statistik Per Tombol -->
+      <div class="grid test-main-grid">
+        <!-- Kotak Area Uji Klik + Visual Mouse SVG -->
+        <div
+          id="mouse-pad"
+          class="card mouse-pad"
+          tabindex="0"
+          role="application"
+          aria-label="Area pengujian tombol dan scroll mouse"
+        >
+          <div class="mouse-pad-head">
+            <span class="pad-title">Area Uji Klik &amp; Scroll</span>
+            <span id="pad-live-hint" class="subtle">
+              Klik kiri, tengah, kanan, tombol samping, atau putar scroll di sini
+            </span>
+          </div>
+
+          <div class="mouse-svg-wrap" aria-hidden="true">
+            <svg class="mouse-svg" viewBox="0 0 220 290" xmlns="http://www.w3.org/2000/svg">
+              <!-- Kabel kecil -->
+              <path
+                d="M110 26 C110 10, 126 10, 126 4"
+                fill="none"
+                stroke="#475569"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+
+              <!-- Bodi Utama Mouse -->
+              <rect
+                x="42"
+                y="26"
+                width="136"
+                height="244"
+                rx="68"
+                ry="68"
+                fill="#0f172a"
+                stroke="#334155"
+                stroke-width="3"
+              />
+
+              <!-- Tombol Kiri (0) -->
+              <path
+                id="svg-btn-0"
+                class="svg-btn"
+                d="M108 32 L108 122 L48 122 L48 94 C48 59, 73 34, 108 32 Z"
+              />
+              <text x="79" y="88" class="svg-label">LMB</text>
+
+              <!-- Tombol Kanan (2) -->
+              <path
+                id="svg-btn-2"
+                class="svg-btn"
+                d="M112 32 C147 34, 172 59, 172 94 L172 122 L112 122 Z"
+              />
+              <text x="141" y="88" class="svg-label">RMB</text>
+
+              <!-- Slot Roda Scroll & Tombol Tengah (1) -->
+              <rect
+                x="96"
+                y="54"
+                width="28"
+                height="62"
+                rx="14"
+                fill="#020617"
+                stroke="#475569"
+                stroke-width="1.5"
+              />
+              <rect
+                id="svg-btn-1"
+                class="svg-btn"
+                x="100"
+                y="62"
+                width="20"
+                height="46"
+                rx="10"
+              />
+
+              <!-- Panah Indikator Scroll Atas / Bawah -->
+              <polygon
+                id="svg-scroll-up"
+                class="svg-scroll-arrow"
+                points="110,41 103,50 117,50"
+              />
+              <polygon
+                id="svg-scroll-down"
+                class="svg-scroll-arrow"
+                points="110,129 103,120 117,120"
+              />
+
+              <!-- Garis Palm Rest -->
+              <line x1="48" y1="126" x2="172" y2="126" stroke="#334155" stroke-width="2" />
+              <text x="110" y="204" class="svg-brand">ZAYCOMCELL</text>
+              <text id="svg-event-text" x="110" y="226" class="svg-status">SIAP DIUJI</text>
+
+              <!-- Tombol Samping Depan / Forward (4) -->
+              <rect
+                id="svg-btn-4"
+                class="svg-btn"
+                x="29"
+                y="98"
+                width="14"
+                height="36"
+                rx="6"
+              />
+              <text x="16" y="120" class="svg-side-label">Fwd</text>
+
+              <!-- Tombol Samping Belakang / Back (3) -->
+              <rect
+                id="svg-btn-3"
+                class="svg-btn"
+                x="29"
+                y="142"
+                width="14"
+                height="36"
+                rx="6"
+              />
+              <text x="14" y="164" class="svg-side-label">Back</text>
+            </svg>
+          </div>
+
+          <p class="pad-foot">
+            Menu klik kanan dan auto-scroll klik tengah otomatis ditahan hanya di dalam kotak ini.
+          </p>
+        </div>
+
+        <!-- Rincian Per Tombol -->
+        <div class="card detail-panel">
+          <div class="detail-head">
+            <h3>Rincian Per Tombol</h3>
+            <span class="subtle">Status otomatis ter-update</span>
+          </div>
+
+          <div class="btn-stats-list">
+            {
+              BUTTON_LIST.map((btn) => (
+                <div class="btn-stat-row" data-btn-row={btn.id}>
+                  <div class="btn-stat-info">
+                    <div class="btn-stat-name-line">
+                      <span class="code-badge">{btn.code}</span>
+                      <strong>{btn.name}</strong>
+                    </div>
+                    <span class="subtle">{btn.note}</span>
+                  </div>
+
+                  <div class="btn-stat-metrics">
+                    <span class="metric-chip">
+                      Klik: <strong data-btn-clicks={btn.id}>0</strong>
+                    </span>
+                    <span class="metric-chip" data-btn-chatter-wrap={btn.id}>
+                      2×: <strong data-btn-chatter={btn.id}>0</strong>
+                    </span>
+                    <span class="metric-chip">
+                      Min: <strong data-btn-min={btn.id}>—</strong>
+                    </span>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="scroll-mini-box">
+            <div class="scroll-mini-head">
+              <strong>Detail Scroll Wheel</strong>
+              <span id="scroll-status-pill" class="mini-pill">Belum diuji</span>
+            </div>
+            <p class="subtle">
+              Putar roda scroll perlahan ke satu arah (misalnya terus ke bawah). Jika counter
+              <strong>Balik arah</strong> ikut naik, encoder scroll kemungkinan kotor atau aus.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Area Uji Polling Rate & Drag + Log Riwayat -->
+      <div class="grid grid-2 below-grid">
+        <!-- Cek Gerak, Polling Rate & Kestabilan Drag -->
+        <div class="card track-card">
+          <div class="track-head">
+            <div>
+              <h3>Uji Gerak, Polling Rate &amp; Drag</h3>
+              <span class="subtle">
+                Gerakkan kursor cepat atau tahan klik kiri sambil menyeret di kotak bawah
+              </span>
+            </div>
+          </div>
+
+          <div id="track-pad" class="track-pad" aria-label="Area uji gerak dan drag mouse">
+            <div id="track-dot" class="track-dot" hidden></div>
+            <span id="track-placeholder" class="track-placeholder">
+              Gerakkan kursor atau tahan klik kiri lalu seret di sini
+            </span>
+          </div>
+
+          <div class="track-metrics">
+            <div class="track-metric">
+              <span class="track-metric-label">Posisi (X, Y)</span>
+              <strong id="track-coords">—</strong>
+            </div>
+            <div class="track-metric">
+              <span class="track-metric-label">Polling Rate</span>
+              <strong id="track-hz">— Hz (Maks —)</strong>
+            </div>
+            <div class="track-metric">
+              <span class="track-metric-label">Drag Terakhir</span>
+              <strong id="track-drag-info">—</strong>
+            </div>
+            <div id="track-drop-box" class="track-metric">
+              <span class="track-metric-label">Indikasi Drag Putus</span>
+              <strong id="track-drag-drops">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Log 20 Input Terakhir -->
+        <div class="card log-card">
+          <div class="log-head">
+            <h3>Riwayat 20 Input Terakhir</h3>
+            <span class="subtle">Urut dari yang terbaru</span>
+          </div>
+
+          <div id="mouse-log" class="mouse-log">
+            <span class="subtle">Belum ada aktivitas mouse tercatat.</span>
+          </div>
+
+          <p class="subtle log-note">
+            Contoh bacaan: <code>LMB (145 ms)</code> = jeda antar klik normal;
+            <code>LMB 2×! (24 ms)</code> = indikasi switch memantul (<em>double-click</em> liar).
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panduan Membaca Hasil Tes -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Panduan Membaca Hasil Tes Mouse</h2>
+        <p class="section-lead">
+          Catatan singkat agar tidak salah membedakan switch rusak, kotoran encoder scroll, atau
+          gangguan sinyal mouse wireless.
+        </p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card guide-card">
+          <h3>Double-Click Liar &amp; Drag Putus</h3>
+          <p class="muted">
+            Jika sekali tekan memunculkan tanda kuning <strong>2×!</strong> di bawah 80 ms atau
+            seretan file sering lepas sendiri, lempeng tembaga di dalam microswitch (klik kiri/kanan)
+            kemungkinan mulai aus atau lembap.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Scroll Wheel Loncat-Loncat</h3>
+          <p class="muted">
+            Saat roda diputar terus ke bawah tapi halaman sesekali naik sendiri (dan nilai
+            <strong>Balik arah</strong> bertambah), biasanya debu menumpuk di dalam
+            <em>rotary encoder</em> scroll atau solderannya sudah mulai kendor.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Catatan Polling Rate &amp; Tombol Samping</h3>
+          <p class="muted">
+            Angka <strong>Hz</strong> dipengaruhi pengaturan mouse dan batas pembacaan event
+            browser. Sebagian browser juga memaksa tombol samping <strong>Back/Forward</strong>
+            tetap menjalankan navigasi halaman sehingga harus diuji pelan-pelan.
+          </p>
+        </article>
+
+        <article class="card guide-card help-card">
+          <h3>Butuh Cek Laptop / PC atau Konsultasi?</h3>
+          <p class="muted">
+            Jika masalah bukan hanya di mouse (misalnya kursor touchpad meloncat atau driver USB
+            bermasalah), sampaikan gejalanya lewat halaman Jasa.
+          </p>
+          <a class="btn btn-primary btn-sm" href="/jasa/?layanan=servis-laptop">
+            Konsultasi Servis Laptop
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: 2.35rem 1.85rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-head h1 {
+    margin-top: 0.7rem;
+  }
+
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.15rem;
+  }
+
+  .section-tight {
+    padding-block: 1.9rem 2.75rem;
+  }
+
+  .section-alt {
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-border);
+  }
+
+  /* Strip Statistik */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 820px) {
+    .stat-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .stat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .stat-box.has-warn {
+    border-color: #f59e0b;
+    background: var(--color-warn-soft);
+  }
+
+  .stat-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+  }
+
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: 1.08rem;
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stat-sub {
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    color: var(--color-text-muted);
+  }
+
+  /* Toolbar */
+  .mouse-toolbar {
+    padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 920px) {
+    .mouse-toolbar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .toolbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+
+  .inline-select {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .form-control-compact {
+    width: auto;
+    min-width: 175px;
+    padding: 0.36rem 0.65rem;
+    font-size: 0.85rem;
+  }
+
+  .toggle-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .toggle-item input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  .toolbar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .dot-idle {
+    background: #334155;
+  }
+
+  .dot-active {
+    background: var(--color-primary);
+  }
+
+  .dot-ok {
+    background: #16a34a;
+  }
+
+  .dot-chatter {
+    background: #d97706;
+  }
+
+  /* Grid Area Utama */
+  .test-main-grid {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (min-width: 880px) {
+    .test-main-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+    }
+  }
+
+  /* Kotak Pad Mouse Interaktif */
+  .mouse-pad {
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    padding: 1.25rem;
+    gap: 0.75rem;
+    background: linear-gradient(180deg, #0f172a 0%, #111c33 100%);
+    border-color: #1e293b;
+    color: #e2e8f0;
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .mouse-pad:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .mouse-pad-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .pad-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .mouse-pad .subtle {
+    color: #94a3b8;
+    font-size: 0.82rem;
+  }
+
+  .mouse-svg-wrap {
+    width: 100%;
+    max-width: 225px;
+    padding-block: 0.25rem;
+  }
+
+  .mouse-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+  }
+
+  .svg-btn {
+    fill: #1e293b;
+    stroke: #475569;
+    stroke-width: 2;
+    transition: fill 0.08s ease, stroke 0.08s ease;
+  }
+
+  .svg-btn.is-tested {
+    fill: #15803d;
+    stroke: #4ade80;
+  }
+
+  .svg-btn.is-chatter {
+    fill: #b45309;
+    stroke: #fcd34d;
+  }
+
+  .svg-btn.is-active {
+    fill: #2563eb;
+    stroke: #93c5fd;
+  }
+
+  .svg-label {
+    fill: #e2e8f0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  .svg-side-label {
+    fill: #94a3b8;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  .svg-brand {
+    fill: #64748b;
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  .svg-status {
+    fill: #93c5fd;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  .svg-scroll-arrow {
+    fill: #334155;
+    transition: fill 0.08s ease;
+  }
+
+  .svg-scroll-arrow.is-flashing {
+    fill: #38bdf8;
+  }
+
+  .pad-foot {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #94a3b8;
+    line-height: 1.4;
+  }
+
+  /* Panel Rincian Per Tombol */
+  .detail-panel {
+    gap: 0.85rem;
+    padding: 1.25rem;
+  }
+
+  .detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+
+  .detail-head h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .btn-stats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .btn-stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.68rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .btn-stat-row.is-tested {
+    border-color: #bbf7d0;
+    background: var(--color-wa-soft);
+  }
+
+  .btn-stat-row.is-chatter {
+    border-color: #f59e0b;
+    background: var(--color-warn-soft);
+  }
+
+  .btn-stat-row.is-active {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+  }
+
+  .btn-stat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .btn-stat-name-line {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.92rem;
+  }
+
+  .code-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.45rem;
+    border-radius: 5px;
+    background: var(--color-dark);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .btn-stat-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .metric-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.18rem 0.48rem;
+    border-radius: 5px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+  }
+
+  .metric-chip strong {
+    color: var(--color-text);
+  }
+
+  .metric-chip.is-warn {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: var(--color-warn-text);
+  }
+
+  .scroll-mini-box {
+    margin-top: auto;
+    padding: 0.75rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .scroll-mini-box p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .scroll-mini-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+  }
+
+  .mini-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.52rem;
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+
+  .mini-pill.is-ok {
+    background: var(--color-wa-soft);
+    border-color: #bbf7d0;
+    color: var(--color-wa-hover);
+  }
+
+  .mini-pill.is-warn {
+    background: var(--color-warn-soft);
+    border-color: #f59e0b;
+    color: var(--color-warn-text);
+  }
+
+  /* Baris Bawah: Tracking + Log */
+  .below-grid {
+    align-items: start;
+  }
+
+  .track-card,
+  .log-card {
+    gap: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  .track-card h3,
+  .log-card h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .track-pad {
+    position: relative;
+    height: 155px;
+    border-radius: var(--radius-md);
+    border: 1.5px dashed var(--color-border-strong);
+    background-color: #f8fafc;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+    background-size: 24px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  .track-pad.is-dragging {
+    border-color: var(--color-primary);
+    border-style: solid;
+    background-color: var(--color-primary-soft);
+  }
+
+  .track-placeholder {
+    font-size: 0.84rem;
+    color: var(--color-text-subtle);
+    text-align: center;
+    padding-inline: 1rem;
+    pointer-events: none;
+  }
+
+  .track-dot {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .track-dot.is-dragging {
+    background: var(--color-wa);
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+
+  .track-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .track-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.58rem 0.72rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+  }
+
+  .track-metric.has-warn {
+    border-color: #f59e0b;
+    background: var(--color-warn-soft);
+  }
+
+  .track-metric-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+  }
+
+  .track-metric strong {
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    color: var(--color-text);
+  }
+
+  .log-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+
+  .mouse-log {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 155px;
+    align-content: flex-start;
+    padding: 0.7rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
+  }
+
+  :global(.mouse-log-chip) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.52rem;
+    border-radius: 5px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  :global(.mouse-log-chip.is-chatter) {
+    background: var(--color-warn-soft);
+    border-color: #f59e0b;
+    color: var(--color-warn-text);
+  }
+
+  :global(.mouse-log-chip.is-scroll) {
+    background: var(--color-primary-soft);
+    border-color: #93c5fd;
+    color: var(--color-primary);
+  }
+
+  .log-note {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  /* Panduan */
+  .guide-card {
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .guide-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .guide-card p {
+    margin: 0;
+    font-size: 0.93rem;
+  }
+
+  .help-card {
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+    border-color: #bfdbfe;
+  }
+</style>
+
+<script>
+  type CoalescedPointerEvent = PointerEvent & {
+    getCoalescedEvents?: () => PointerEvent[];
+  };
+
+  interface ButtonState {
+    clicks: number;
+    chatter: number;
+    lastUpAt: number | null;
+    minInterval: number | null;
+  }
+
+  interface LogEntry {
+    text: string;
+    kind: 'normal' | 'chatter' | 'scroll';
+  }
+
+  const BUTTON_LABELS: Record<number, string> = {
+    0: 'LMB',
+    1: 'MMB',
+    2: 'RMB',
+    3: 'Back',
+    4: 'Fwd',
+  };
+
+  const MAX_LOG_ITEMS = 20;
+  const SCROLL_REVERSE_MS = 150;
+
+  // Elemen DOM
+  const mousePad = document.getElementById('mouse-pad');
+  const svgEventText = document.getElementById('svg-event-text');
+  const svgScrollUp = document.getElementById('svg-scroll-up');
+  const svgScrollDown = document.getElementById('svg-scroll-down');
+
+  const thresholdSelect = document.getElementById('threshold-select') as HTMLSelectElement | null;
+  const lockScrollToggle = document.getElementById('toggle-lock-scroll') as HTMLInputElement | null;
+  const resetBtn = document.getElementById('btn-reset-mouse') as HTMLButtonElement | null;
+
+  const totalClicksEl = document.getElementById('stat-total-clicks');
+  const lastBtnEl = document.getElementById('stat-last-btn');
+  const chatterBoxEl = document.getElementById('stat-chatter-box');
+  const chatterCountEl = document.getElementById('stat-chatter-count');
+  const chatterSubEl = document.getElementById('stat-chatter-sub');
+  const fastestMsEl = document.getElementById('stat-fastest-ms');
+  const scrollBoxEl = document.getElementById('stat-scroll-box');
+  const scrollTotalEl = document.getElementById('stat-scroll-total');
+  const scrollReverseEl = document.getElementById('stat-scroll-reverse');
+  const scrollStatusPill = document.getElementById('scroll-status-pill');
+  const logEl = document.getElementById('mouse-log');
+
+  // Track & Drag DOM
+  const trackPad = document.getElementById('track-pad');
+  const trackDot = document.getElementById('track-dot');
+  const trackPlaceholder = document.getElementById('track-placeholder');
+  const trackCoordsEl = document.getElementById('track-coords');
+  const trackHzEl = document.getElementById('track-hz');
+  const trackDragInfoEl = document.getElementById('track-drag-info');
+  const trackDropBoxEl = document.getElementById('track-drop-box');
+  const trackDragDropsEl = document.getElementById('track-drag-drops');
+
+  const createEmptyButtonState = (): ButtonState => ({
+    clicks: 0,
+    chatter: 0,
+    lastUpAt: null,
+    minInterval: null,
+  });
+
+  const buttonStates = new Map<number, ButtonState>();
+  const activeButtons = new Set<number>();
+  const logEntries: LogEntry[] = [];
+
+  let totalClicks = 0;
+  let totalChatter = 0;
+  let globalFastest: number | null = null;
+
+  let scrollUpCount = 0;
+  let scrollDownCount = 0;
+  let scrollReverseCount = 0;
+  let lastScrollDir: 'up' | 'down' | null = null;
+  let lastScrollAt: number | null = null;
+  let scrollUpTimer: number | undefined;
+  let scrollDownTimer: number | undefined;
+
+  // Polling & Drag State
+  let moveTimestamps: number[] = [];
+  let maxHz = 0;
+  let isDraggingLeft = false;
+  let dragStartTime = 0;
+  let dragDistance = 0;
+  let lastDragX = 0;
+  let lastDragY = 0;
+  let lastDragEndAt: number | null = null;
+  let dragDropCount = 0;
+
+  const getThreshold = (): number => {
+    const val = Number(thresholdSelect?.value ?? '80');
+    return Number.isFinite(val) && val > 0 ? val : 80;
+  };
+
+  const getButtonLabel = (btn: number): string => BUTTON_LABELS[btn] ?? `Btn${btn}`;
+
+  const getButtonState = (btn: number): ButtonState => {
+    let st = buttonStates.get(btn);
+    if (!st) {
+      st = createEmptyButtonState();
+      buttonStates.set(btn, st);
+    }
+    return st;
+  };
+
+  const setSvgStatus = (text: string) => {
+    if (svgEventText) svgEventText.textContent = text;
+  };
+
+  const pushLog = (text: string, kind: LogEntry['kind']) => {
+    logEntries.unshift({ text, kind });
+    if (logEntries.length > MAX_LOG_ITEMS) logEntries.pop();
+
+    if (!logEl) return;
+    logEl.textContent = '';
+
+    logEntries.forEach((entry) => {
+      const chip = document.createElement('span');
+      chip.className = 'mouse-log-chip';
+      if (entry.kind === 'chatter') chip.classList.add('is-chatter');
+      if (entry.kind === 'scroll') chip.classList.add('is-scroll');
+      chip.textContent = entry.text;
+      logEl.appendChild(chip);
+    });
+  };
+
+  const updateSummaryUI = () => {
+    const threshold = getThreshold();
+    if (totalClicksEl) totalClicksEl.textContent = String(totalClicks);
+    if (chatterCountEl) chatterCountEl.textContent = String(totalChatter);
+    if (chatterSubEl) chatterSubEl.textContent = `Batas < ${threshold} ms`;
+    if (chatterBoxEl) chatterBoxEl.classList.toggle('has-warn', totalChatter > 0);
+    if (fastestMsEl) {
+      fastestMsEl.textContent = globalFastest !== null ? `${Math.round(globalFastest)} ms` : '—';
+    }
+    if (scrollTotalEl) scrollTotalEl.textContent = `${scrollUpCount} / ${scrollDownCount}`;
+    if (scrollReverseEl) scrollReverseEl.textContent = `Balik arah: ${scrollReverseCount}`;
+    if (scrollBoxEl) scrollBoxEl.classList.toggle('has-warn', scrollReverseCount > 0);
+
+    if (scrollStatusPill) {
+      scrollStatusPill.classList.remove('is-ok', 'is-warn');
+      if (scrollUpCount === 0 && scrollDownCount === 0) {
+        scrollStatusPill.textContent = 'Belum diuji';
+      } else if (scrollReverseCount > 0) {
+        scrollStatusPill.textContent = `${scrollReverseCount}× loncat`;
+        scrollStatusPill.classList.add('is-warn');
+      } else {
+        scrollStatusPill.textContent = 'Normal';
+        scrollStatusPill.classList.add('is-ok');
+      }
+    }
+  };
+
+  const updateButtonUI = (btn: number) => {
+    const st = getButtonState(btn);
+    const svgEl = document.getElementById(`svg-btn-${btn}`);
+    const rowEl = document.querySelector<HTMLElement>(`[data-btn-row="${btn}"]`);
+    const clicksEl = document.querySelector<HTMLElement>(`[data-btn-clicks="${btn}"]`);
+    const chatterEl = document.querySelector<HTMLElement>(`[data-btn-chatter="${btn}"]`);
+    const chatterWrapEl = document.querySelector<HTMLElement>(`[data-btn-chatter-wrap="${btn}"]`);
+    const minEl = document.querySelector<HTMLElement>(`[data-btn-min="${btn}"]`);
+
+    if (clicksEl) clicksEl.textContent = String(st.clicks);
+    if (chatterEl) chatterEl.textContent = String(st.chatter);
+    if (chatterWrapEl) chatterWrapEl.classList.toggle('is-warn', st.chatter > 0);
+    if (minEl) minEl.textContent = st.minInterval !== null ? `${Math.round(st.minInterval)} ms` : '—';
+
+    const isActive = activeButtons.has(btn);
+    const isTested = st.clicks > 0;
+    const isChatter = st.chatter > 0;
+
+    [svgEl, rowEl].forEach((el) => {
+      if (!el) return;
+      el.classList.toggle('is-active', isActive);
+      el.classList.toggle('is-tested', isTested && !isChatter);
+      el.classList.toggle('is-chatter', isChatter);
+    });
+  };
+
+  const flashScrollArrow = (dir: 'up' | 'down') => {
+    if (dir === 'up' && svgScrollUp) {
+      svgScrollUp.classList.add('is-flashing');
+      if (scrollUpTimer !== undefined) window.clearTimeout(scrollUpTimer);
+      scrollUpTimer = window.setTimeout(() => svgScrollUp.classList.remove('is-flashing'), 140);
+    } else if (dir === 'down' && svgScrollDown) {
+      svgScrollDown.classList.add('is-flashing');
+      if (scrollDownTimer !== undefined) window.clearTimeout(scrollDownTimer);
+      scrollDownTimer = window.setTimeout(() => svgScrollDown.classList.remove('is-flashing'), 140);
+    }
+  };
+
+  // --- Event Listener di Area Uji Klik & Scroll ---
+  if (mousePad) {
+    mousePad.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+    });
+
+    mousePad.addEventListener('auxclick', (event) => {
+      event.preventDefault();
+    });
+
+    mousePad.addEventListener('mousedown', (event) => {
+      // Cegah auto-scroll tengah & navigasi samping di dalam area uji
+      if (event.button === 1 || event.button === 3 || event.button === 4) {
+        event.preventDefault();
+      }
+
+      const btn = event.button;
+      const now = performance.now();
+      const label = getButtonLabel(btn);
+      const st = getButtonState(btn);
+      const threshold = getThreshold();
+
+      let interval: number | null = null;
+      let isChatter = false;
+
+      if (st.lastUpAt !== null) {
+        interval = now - st.lastUpAt;
+        if (st.minInterval === null || interval < st.minInterval) {
+          st.minInterval = interval;
+        }
+        if (globalFastest === null || interval < globalFastest) {
+          globalFastest = interval;
+        }
+        if (interval < threshold) {
+          isChatter = true;
+          st.chatter++;
+          totalChatter++;
+        }
+      }
+
+      st.clicks++;
+      totalClicks++;
+      activeButtons.add(btn);
+
+      if (lastBtnEl) {
+        lastBtnEl.textContent = isChatter
+          ? `${label} · 2×! (${Math.round(interval ?? 0)} ms)`
+          : `${label} ditekan`;
+      }
+      setSvgStatus(isChatter ? `${label} DOUBLE!` : `${label} KLIK`);
+
+      const logText =
+        interval !== null
+          ? isChatter
+            ? `${label} 2×! (${Math.round(interval)} ms)`
+            : `${label} (${Math.round(interval)} ms)`
+          : label;
+      pushLog(logText, isChatter ? 'chatter' : 'normal');
+
+      updateButtonUI(btn);
+      updateSummaryUI();
+    });
+
+    mousePad.addEventListener('mouseup', (event) => {
+      if (event.button === 1 || event.button === 3 || event.button === 4) {
+        event.preventDefault();
+      }
+      const btn = event.button;
+      const st = getButtonState(btn);
+      st.lastUpAt = performance.now();
+      activeButtons.delete(btn);
+      updateButtonUI(btn);
+    });
+
+    mousePad.addEventListener(
+      'wheel',
+      (event) => {
+        if (lockScrollToggle?.checked) {
+          event.preventDefault();
+        }
+        if (event.deltaY === 0) return;
+
+        const now = performance.now();
+        const dir: 'up' | 'down' = event.deltaY < 0 ? 'up' : 'down';
+        let reversed = false;
+
+        if (lastScrollDir !== null && lastScrollDir !== dir && lastScrollAt !== null) {
+          if (now - lastScrollAt < SCROLL_REVERSE_MS) {
+            reversed = true;
+            scrollReverseCount++;
+          }
+        }
+
+        if (dir === 'up') scrollUpCount++;
+        else scrollDownCount++;
+
+        lastScrollDir = dir;
+        lastScrollAt = now;
+
+        flashScrollArrow(dir);
+        setSvgStatus(dir === 'up' ? 'SCROLL ↑' : 'SCROLL ↓');
+        if (lastBtnEl) {
+          lastBtnEl.textContent = reversed
+            ? `Scroll ${dir === 'up' ? '↑' : '↓'} (balik cepat!)`
+            : `Scroll ${dir === 'up' ? 'atas ↑' : 'bawah ↓'}`;
+        }
+
+        pushLog(
+          reversed
+            ? `Scroll ${dir === 'up' ? '↑' : '↓'} (!)`
+            : `Scroll ${dir === 'up' ? '↑' : '↓'}`,
+          reversed ? 'chatter' : 'scroll'
+        );
+
+        updateSummaryUI();
+      },
+      { passive: false }
+    );
+  }
+
+  // --- Event Listener di Area Tracking, Polling Rate & Drag ---
+  if (trackPad) {
+    trackPad.addEventListener('contextmenu', (event) => event.preventDefault());
+
+    trackPad.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      const now = performance.now();
+      const threshold = getThreshold();
+
+      if (lastDragEndAt !== null && now - lastDragEndAt < threshold) {
+        dragDropCount++;
+        if (trackDragDropsEl) trackDragDropsEl.textContent = String(dragDropCount);
+        if (trackDropBoxEl) trackDropBoxEl.classList.add('has-warn');
+        pushLog(`Drag putus! (${Math.round(now - lastDragEndAt)} ms)`, 'chatter');
+      }
+
+      isDraggingLeft = true;
+      dragStartTime = now;
+      dragDistance = 0;
+      lastDragX = event.clientX;
+      lastDragY = event.clientY;
+      trackPad.classList.add('is-dragging');
+      trackDot?.classList.add('is-dragging');
+    });
+
+    trackPad.addEventListener('pointermove', (event) => {
+      const rect = trackPad.getBoundingClientRect();
+      const relX = Math.max(0, Math.min(rect.width, Math.round(event.clientX - rect.left)));
+      const relY = Math.max(0, Math.min(rect.height, Math.round(event.clientY - rect.top)));
+
+      if (trackPlaceholder) trackPlaceholder.hidden = true;
+      if (trackDot) {
+        trackDot.hidden = false;
+        trackDot.style.left = `${relX}px`;
+        trackDot.style.top = `${relY}px`;
+      }
+      if (trackCoordsEl) trackCoordsEl.textContent = `${relX}, ${relY} px`;
+
+      // Hitung jarak drag bila tombol kiri ditahan
+      if (isDraggingLeft) {
+        dragDistance += Math.hypot(event.clientX - lastDragX, event.clientY - lastDragY);
+        lastDragX = event.clientX;
+        lastDragY = event.clientY;
+        const dur = ((performance.now() - dragStartTime) / 1000).toFixed(1);
+        if (trackDragInfoEl) {
+          trackDragInfoEl.textContent = `${Math.round(dragDistance)} px · ${dur} dtk`;
+        }
+      }
+
+      // Hitung estimasi Polling Rate (menggunakan coalesced events bila didukung)
+      const ptrEvent = event as CoalescedPointerEvent;
+      const samples =
+        typeof ptrEvent.getCoalescedEvents === 'function'
+          ? ptrEvent.getCoalescedEvents()
+          : [event];
+      const list = samples.length > 0 ? samples : [event];
+
+      for (const sample of list) {
+        const ts = sample.timeStamp || performance.now();
+        const prev = moveTimestamps[moveTimestamps.length - 1];
+        if (prev !== undefined && ts - prev > 150) {
+          moveTimestamps = [];
+        }
+        if (prev === undefined || ts > prev) {
+          moveTimestamps.push(ts);
+        }
+      }
+
+      const newest = moveTimestamps[moveTimestamps.length - 1];
+      if (newest !== undefined) {
+        const cutoff = newest - 500;
+        while (moveTimestamps.length > 0 && moveTimestamps[0] < cutoff) {
+          moveTimestamps.shift();
+        }
+        if (moveTimestamps.length >= 6) {
+          const span = newest - moveTimestamps[0];
+          if (span >= 100) {
+            const hz = Math.round(((moveTimestamps.length - 1) / span) * 1000);
+            if (hz > maxHz) maxHz = hz;
+            if (trackHzEl) trackHzEl.textContent = `${hz} Hz (Maks ${maxHz})`;
+          }
+        }
+      }
+    });
+
+    const endDrag = () => {
+      if (!isDraggingLeft) return;
+      isDraggingLeft = false;
+      lastDragEndAt = performance.now();
+      trackPad.classList.remove('is-dragging');
+      trackDot?.classList.remove('is-dragging');
+    };
+
+    trackPad.addEventListener('pointerup', endDrag);
+    trackPad.addEventListener('pointercancel', endDrag);
+    trackPad.addEventListener('pointerleave', () => {
+      endDrag();
+      moveTimestamps = [];
+    });
+  }
+
+  window.addEventListener('blur', () => {
+    activeButtons.forEach((btn) => {
+      activeButtons.delete(btn);
+      updateButtonUI(btn);
+    });
+    if (isDraggingLeft) {
+      isDraggingLeft = false;
+      trackPad?.classList.remove('is-dragging');
+      trackDot?.classList.remove('is-dragging');
+    }
+  });
+
+  thresholdSelect?.addEventListener('change', () => {
+    thresholdSelect.blur();
+    updateSummaryUI();
+  });
+
+  lockScrollToggle?.addEventListener('change', () => {
+    lockScrollToggle.blur();
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    buttonStates.clear();
+    activeButtons.clear();
+    logEntries.length = 0;
+
+    totalClicks = 0;
+    totalChatter = 0;
+    globalFastest = null;
+    scrollUpCount = 0;
+    scrollDownCount = 0;
+    scrollReverseCount = 0;
+    lastScrollDir = null;
+    lastScrollAt = null;
+
+    moveTimestamps = [];
+    maxHz = 0;
+    isDraggingLeft = false;
+    dragDistance = 0;
+    lastDragEndAt = null;
+    dragDropCount = 0;
+
+    [0, 1, 2, 3, 4].forEach((btn) => updateButtonUI(btn));
+    setSvgStatus('SIAP DIUJI');
+
+    if (lastBtnEl) lastBtnEl.textContent = 'Menunggu klik…';
+    if (trackCoordsEl) trackCoordsEl.textContent = '—';
+    if (trackHzEl) trackHzEl.textContent = '— Hz (Maks —)';
+    if (trackDragInfoEl) trackDragInfoEl.textContent = '—';
+    if (trackDragDropsEl) trackDragDropsEl.textContent = '0';
+    if (trackDropBoxEl) trackDropBoxEl.classList.remove('has-warn');
+    if (trackDot) trackDot.hidden = true;
+    if (trackPlaceholder) trackPlaceholder.hidden = false;
+
+    if (logEl) {
+      logEl.textContent = '';
+      const empty = document.createElement('span');
+      empty.className = 'subtle';
+      empty.textContent = 'Belum ada aktivitas mouse tercatat.';
+      logEl.appendChild(empty);
+    }
+
+    resetBtn.blur();
+    updateSummaryUI();
+  });
+
+  updateSummaryUI();
+</script>

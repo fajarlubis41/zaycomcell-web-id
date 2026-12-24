@@ -18,7 +18,7 @@ const totalCodes = BRAND_TOOLS.reduce(
 
 <Layout
   title="Mini-Tool, Tes Perangkat & Cheat Sheet Teknisi — Zaycomcell Hub"
-  description="Alat tes layar & dead pixel, tes keyboard online, tes speaker & mikrofon, tes kamera & webcam, contekan kombinasi tombol Recovery, Fastboot, Download Mode, kode dialer Android per merek, dan checklist instal ulang Windows."
+  description="Alat tes layar & dead pixel, tes keyboard online, tes speaker & mikrofon, tes kamera & webcam, tes mouse & double-click, contekan tombol boot Android, kode dialer, dan checklist instal ulang Windows."
 >
   <section class="page-head">
     <div class="container">
@@ -31,7 +31,7 @@ const totalCodes = BRAND_TOOLS.reduce(
       </p>
 
       <div class="summary-chips" aria-label="Ringkasan utilitas">
-        <span class="badge badge-accent">4 alat uji browser</span>
+        <span class="badge badge-accent">5 alat uji browser</span>
         <span class="badge">{BRAND_TOOLS.length} merek HP</span>
         <span class="badge badge-accent">{totalCodes} kode dialer</span>
         <span class="badge badge-success">{totalChecklistItems} poin checklist</span>
@@ -151,6 +151,32 @@ const totalCodes = BRAND_TOOLS.reduce(
           <div class="card-footer">
             <a class="btn btn-dark btn-sm" href="/tes-kamera/">
               Buka Tes Kamera →
+            </a>
+          </div>
+        </article>
+
+        <article class="card card-interactive interactive-card interactive-card-amber">
+          <div class="interactive-card-head">
+            <span class="badge badge-warn">Mouse &amp; Scroll</span>
+            <span class="subtle">Laptop &amp; PC</span>
+          </div>
+
+          <h3>Tes Mouse &amp; Double-Click</h3>
+          <p class="muted">
+            Cek klik kiri, tengah, kanan, dan tombol samping, deteksi switch memantul
+            (<em>double-click</em> liar), <em>scroll wheel</em> loncat, <em>drag</em>, serta
+            estimasi <em>polling rate</em> (Hz).
+          </p>
+
+          <div class="interactive-meta-tags">
+            <span class="meta-tag">5 Tombol Mouse</span>
+            <span class="meta-tag">Cek Scroll Loncat</span>
+            <span class="meta-tag">Polling Rate Hz</span>
+          </div>
+
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="/tes-mouse/">
+              Buka Tes Mouse →
             </a>
           </div>
         </article>
@@ -478,6 +504,25 @@ const totalCodes = BRAND_TOOLS.reduce(
     .interactive-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .interactive-grid > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .interactive-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .interactive-grid > * {
+      grid-column: span 2;
+    }
+
+    .interactive-grid > :nth-last-child(2):nth-child(3n + 1),
+    .interactive-grid > :last-child:nth-child(3n + 2) {
+      grid-column: span 3;
+    }
   }
 
   .interactive-card {
@@ -500,6 +545,10 @@ const totalCodes = BRAND_TOOLS.reduce(
 
   .interactive-card-indigo {
     border-top-color: #6366f1;
+  }
+
+  .interactive-card-amber {
+    border-top-color: #d97706;
   }
 
   .interactive-card h3 {

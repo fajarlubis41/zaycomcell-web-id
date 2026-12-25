@@ -1,0 +1,1841 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Generator QR Code Lokal (Wi-Fi, WhatsApp, Link & vCard) — Zaycomcell Hub"
+  description="Alat pembuat QR Code gratis 100% lokal di browser tanpa watermark atau kedaluwarsa. Mendukung Link, Wi-Fi, WhatsApp, Kontak vCard, dan Email dengan ekspor PNG tajam serta SVG vektor."
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="badge badge-accent">Alat Interaktif Browser · 100% Lokal</span>
+      <h1>Generator QR Code Lokal</h1>
+      <p class="section-lead">
+        Buat QR Code untuk tautan, Wi-Fi konter/rumah, nomor WhatsApp, kontak vCard, atau email
+        langsung dari browser. Tanpa watermark, tanpa batas waktu, dan data tidak pernah dikirim
+        ke server mana pun.
+      </p>
+
+      <div class="head-actions">
+        <a class="btn btn-outline btn-sm" href="/tools/">← Kembali ke Cheat Sheet</a>
+        <a class="btn btn-outline btn-sm" href="/tes-layar/">Tes Layar →</a>
+        <a class="btn btn-outline btn-sm" href="/tes-kamera/">Tes Kamera →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Area Utama Generator -->
+  <section class="section section-tight">
+    <div class="container">
+      <!-- Info QR Aktif -->
+      <div class="spec-strip" aria-live="polite" aria-label="Informasi QR Code aktif">
+        <div class="spec-item">
+          <span class="spec-item-label">Status</span>
+          <strong id="qr-status-text" class="spec-item-value">Siap</strong>
+        </div>
+        <div class="spec-item">
+          <span class="spec-item-label">Versi &amp; Modul</span>
+          <strong id="qr-version-text" class="spec-item-value">—</strong>
+        </div>
+        <div class="spec-item">
+          <span class="spec-item-label">Ukuran Data</span>
+          <strong id="qr-bytes-text" class="spec-item-value">0 byte</strong>
+        </div>
+        <div class="spec-item">
+          <span class="spec-item-label">Koreksi Error</span>
+          <strong id="qr-ecc-text" class="spec-item-value">M (15%)</strong>
+        </div>
+      </div>
+
+      <!-- Pilihan Mode Input -->
+      <div class="filter-bar qr-mode-bar" role="group" aria-label="Pilih jenis QR Code">
+        <button type="button" class="filter-pill is-active" data-qr-mode="text" aria-pressed="true">
+          Link / Teks
+        </button>
+        <button type="button" class="filter-pill" data-qr-mode="wifi" aria-pressed="false">
+          Wi-Fi
+        </button>
+        <button type="button" class="filter-pill" data-qr-mode="wa" aria-pressed="false">
+          WhatsApp
+        </button>
+        <button type="button" class="filter-pill" data-qr-mode="vcard" aria-pressed="false">
+          Kontak (vCard)
+        </button>
+        <button type="button" class="filter-pill" data-qr-mode="email" aria-pressed="false">
+          Email
+        </button>
+      </div>
+
+      <!-- Grid Form + Preview -->
+      <div class="grid qr-main-grid">
+        <!-- Kolom Form Input & Tampilan -->
+        <div class="card form-card">
+          <!-- Mode: Link / Teks -->
+          <div class="mode-panel" data-mode-panel="text">
+            <div class="field-group">
+              <label class="form-label" for="input-text">Link (URL) atau Teks</label>
+              <textarea
+                id="input-text"
+                class="form-control qr-textarea"
+                rows="3"
+                placeholder="https://zaycomcell.web.id/"
+              >https://zaycomcell.web.id/</textarea>
+              <span class="subtle field-hint">
+                Awali alamat situs dengan <code>https://</code> agar langsung dikenali sebagai
+                tautan saat dipindai kamera HP.
+              </span>
+            </div>
+          </div>
+
+          <!-- Mode: Wi-Fi -->
+          <div class="mode-panel" data-mode-panel="wifi" hidden>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="form-label" for="wifi-ssid">Nama Jaringan (SSID)</label>
+                <input
+                  id="wifi-ssid"
+                  type="text"
+                  class="form-control"
+                  placeholder="Contoh: WiFi-Zaycomcell"
+                />
+              </div>
+
+              <div class="field-group">
+                <label class="form-label" for="wifi-security">Keamanan / Enkripsi</label>
+                <select id="wifi-security" class="form-control">
+                  <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                  <option value="WEP">WEP</option>
+                  <option value="nopass">Tanpa Password (Open)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="form-label" for="wifi-password">Password Wi-Fi</label>
+              <div class="password-wrap">
+                <input
+                  id="wifi-password"
+                  type="password"
+                  class="form-control"
+                  placeholder="Masukkan password Wi-Fi"
+                  autocomplete="off"
+                />
+                <button
+                  id="toggle-wifi-pass"
+                  type="button"
+                  class="btn btn-outline btn-sm"
+                  aria-pressed="false"
+                >
+                  Lihat
+                </button>
+              </div>
+            </div>
+
+            <label class="toggle-item">
+              <input id="wifi-hidden" type="checkbox" />
+              <span>Jaringan tersembunyi (Hidden SSID)</span>
+            </label>
+          </div>
+
+          <!-- Mode: WhatsApp -->
+          <div class="mode-panel" data-mode-panel="wa" hidden>
+            <div class="field-group">
+              <label class="form-label" for="wa-phone">Nomor WhatsApp</label>
+              <input
+                id="wa-phone"
+                type="tel"
+                class="form-control"
+                placeholder="Contoh: 081234567890 atau 6281234567890"
+              />
+              <span class="subtle field-hint">
+                Format <code>08…</code> otomatis dikonversi ke kode negara <code>628…</code>.
+              </span>
+            </div>
+
+            <div class="field-group">
+              <label class="form-label" for="wa-message">Pesan Awal (Opsional)</label>
+              <textarea
+                id="wa-message"
+                class="form-control qr-textarea"
+                rows="3"
+                placeholder="Halo, saya mau konsultasi servis perangkat..."
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Mode: Kontak vCard -->
+          <div class="mode-panel" data-mode-panel="vcard" hidden>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="form-label" for="vcard-name">Nama Lengkap / Toko</label>
+                <input
+                  id="vcard-name"
+                  type="text"
+                  class="form-control"
+                  placeholder="Contoh: Zaycomcell Servis"
+                />
+              </div>
+
+              <div class="field-group">
+                <label class="form-label" for="vcard-org">Organisasi / Usaha (Opsional)</label>
+                <input
+                  id="vcard-org"
+                  type="text"
+                  class="form-control"
+                  placeholder="Contoh: Zaycomcell Hub"
+                />
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="form-label" for="vcard-phone">Nomor Telepon</label>
+                <input
+                  id="vcard-phone"
+                  type="tel"
+                  class="form-control"
+                  placeholder="081234567890"
+                />
+              </div>
+
+              <div class="field-group">
+                <label class="form-label" for="vcard-email">Email (Opsional)</label>
+                <input
+                  id="vcard-email"
+                  type="email"
+                  class="form-control"
+                  placeholder="admin@contoh.com"
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="form-label" for="vcard-url">Website (Opsional)</label>
+              <input
+                id="vcard-url"
+                type="url"
+                class="form-control"
+                placeholder="https://zaycomcell.web.id/"
+              />
+            </div>
+          </div>
+
+          <!-- Mode: Email -->
+          <div class="mode-panel" data-mode-panel="email" hidden>
+            <div class="field-group">
+              <label class="form-label" for="email-to">Alamat Email Tujuan</label>
+              <input
+                id="email-to"
+                type="email"
+                class="form-control"
+                placeholder="admin@contoh.com"
+              />
+            </div>
+
+            <div class="field-group">
+              <label class="form-label" for="email-subject">Subjek (Opsional)</label>
+              <input
+                id="email-subject"
+                type="text"
+                class="form-control"
+                placeholder="Tanya Layanan / Kerjasama"
+              />
+            </div>
+
+            <div class="field-group">
+              <label class="form-label" for="email-body">Isi Pesan (Opsional)</label>
+              <textarea
+                id="email-body"
+                class="form-control qr-textarea"
+                rows="3"
+                placeholder="Tulis isi pesan singkat..."
+              ></textarea>
+            </div>
+          </div>
+
+          <hr class="panel-divider" />
+
+          <!-- Pengaturan Desain & Ekspor -->
+          <div class="style-section">
+            <p class="section-subhead">Pengaturan Tampilan &amp; Cetak</p>
+
+            <div class="field-group">
+              <label class="form-label" for="qr-label">Teks Label Bawah (Opsional)</label>
+              <input
+                id="qr-label"
+                type="text"
+                class="form-control"
+                maxlength="48"
+                placeholder="Contoh: Scan Wi-Fi Toko atau Chat WA Admin"
+              />
+            </div>
+
+            <div class="field-row-3">
+              <div class="field-group">
+                <label class="form-label" for="qr-ecc">Koreksi Error</label>
+                <select id="qr-ecc" class="form-control">
+                  <option value="L">L (7% · Muat lebih banyak)</option>
+                  <option value="M" selected>M (15% · Standar)</option>
+                  <option value="Q">Q (25% · Kuat)</option>
+                  <option value="H">H (30% · Tahan gores)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="form-label" for="qr-size">Resolusi PNG</label>
+                <select id="qr-size" class="form-control">
+                  <option value="512">512 px (Layar)</option>
+                  <option value="1024" selected>1024 px (Standar)</option>
+                  <option value="2048">2048 px (Cetak tajam)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="form-label" for="qr-margin">Margin (Quiet Zone)</label>
+                <select id="qr-margin" class="form-control">
+                  <option value="2">Tipis (2 modul)</option>
+                  <option value="4" selected>Standar (4 modul)</option>
+                  <option value="6">Lebar (6 modul)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="color-row">
+              <div class="color-pickers">
+                <label class="color-field" for="qr-fg">
+                  <span>Warna Kode</span>
+                  <input id="qr-fg" type="color" value="#0f172a" />
+                </label>
+
+                <label class="color-field" for="qr-bg">
+                  <span>Latar Belakang</span>
+                  <input id="qr-bg" type="color" value="#ffffff" />
+                </label>
+              </div>
+
+              <div class="preset-swatches" role="group" aria-label="Preset warna cepat">
+                <button
+                  type="button"
+                  class="swatch-btn"
+                  data-fg="#0f172a"
+                  data-bg="#ffffff"
+                  title="Hitam di atas putih"
+                >
+                  <i style="background:#0f172a"></i> Gelap
+                </button>
+                <button
+                  type="button"
+                  class="swatch-btn"
+                  data-fg="#1d4ed8"
+                  data-bg="#ffffff"
+                  title="Biru di atas putih"
+                >
+                  <i style="background:#1d4ed8"></i> Biru
+                </button>
+                <button
+                  type="button"
+                  class="swatch-btn"
+                  data-fg="#15803d"
+                  data-bg="#ffffff"
+                  title="Hijau di atas putih"
+                >
+                  <i style="background:#15803d"></i> Hijau
+                </button>
+                <button
+                  type="button"
+                  class="swatch-btn"
+                  data-fg="#0f766e"
+                  data-bg="#f0fdfa"
+                  title="Teal lembut"
+                >
+                  <i style="background:#0f766e"></i> Teal
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="qr-error" class="inline-alert is-warn" role="alert" hidden></div>
+          <div id="qr-contrast-warn" class="inline-alert is-warn" role="note" hidden></div>
+        </div>
+
+        <!-- Kolom Preview & Unduh -->
+        <div class="card preview-card">
+          <div class="preview-head">
+            <h2>Pratinjau QR Code</h2>
+            <span class="subtle">Update otomatis</span>
+          </div>
+
+          <div class="qr-canvas-stage">
+            <canvas id="qr-canvas" width="360" height="360" aria-label="Pratinjau QR Code"></canvas>
+            <div id="qr-empty" class="qr-empty" hidden>
+              <p>Isi data terlebih dahulu untuk membuat QR Code.</p>
+            </div>
+          </div>
+
+          <div class="export-actions">
+            <button id="btn-download-png" type="button" class="btn btn-primary btn-sm">
+              Unduh PNG
+            </button>
+            <button id="btn-download-svg" type="button" class="btn btn-dark btn-sm">
+              Unduh SVG
+            </button>
+            <button id="btn-copy-img" type="button" class="btn btn-outline btn-sm">
+              Salin Gambar
+            </button>
+            <button id="btn-copy-payload" type="button" class="btn btn-outline btn-sm">
+              Salin Teks Isi
+            </button>
+          </div>
+
+          <div id="qr-action-feedback" class="subtle feedback-line" aria-live="polite"></div>
+
+          <div class="payload-box">
+            <span class="payload-label">Isi Data Mentah yang Dikodekan</span>
+            <pre id="qr-payload-preview" class="payload-code">—</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panduan Praktis -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Tips Agar QR Code Mudah Dipindai</h2>
+        <p class="section-lead">
+          Beberapa hal sederhana sebelum mencetak stiker QR untuk meja kasir, etalase konter,
+          atau kartu nama.
+        </p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card guide-card">
+          <h3>Jaga Kontras &amp; Margin Putih</h3>
+          <p class="muted">
+            Pastikan warna modul jauh lebih gelap dibanding latar belakang dan sisakan ruang kosong
+            (<em>quiet zone</em> minimal 4 modul). Hindari latar bermotif ramai atau warna terbalik
+            (putih di atas hitam) karena beberapa kamera HP lama sulit membacanya.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Pilih Level Koreksi Error Sesuai Tempat</h3>
+          <p class="muted">
+            Gunakan <strong>M (15%)</strong> untuk penggunaan umum dan teks pendek. Bila QR akan
+            dicetak sebagai stiker meja yang rawan tergores, kotor, atau sedikit tertekuk, naikkan
+            ke <strong>Q (25%)</strong> atau <strong>H (30%)</strong>.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>PNG 2048 px vs SVG Vektor</h3>
+          <p class="muted">
+            Unduh <strong>PNG 1024–2048 px</strong> untuk dikirim lewat WhatsApp atau ditempel di
+            dokumen Word/Canva. Jika akan dicetak besar (spanduk atau akrilik kasir), gunakan
+            <strong>SVG</strong> agar garisnya tetap tajam di ukuran berapa pun.
+          </p>
+        </article>
+
+        <article class="card guide-card help-card">
+          <h3>QR Wi-Fi Aman Tanpa Unggah Password</h3>
+          <p class="muted">
+            Password Wi-Fi dan kontak Anda tidak dikirim ke server atau disimpan di database mana
+            pun—semua perhitungan dilakukan langsung di memori browser. Selalu uji pindai dengan HP
+            lain sebelum mencetak banyak.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: 2.35rem 1.85rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-head h1 {
+    margin-top: 0.7rem;
+  }
+
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.15rem;
+  }
+
+  .section-tight {
+    padding-block: 1.9rem 2.75rem;
+  }
+
+  .section-alt {
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-border);
+  }
+
+  /* Strip Info */
+  .spec-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+
+  @media (min-width: 768px) {
+    .spec-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .spec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .spec-item-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+  }
+
+  .spec-item-value {
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
+    color: var(--color-text);
+  }
+
+  .spec-item-value.is-ok {
+    color: var(--color-wa-hover);
+  }
+
+  .spec-item-value.is-warn {
+    color: var(--color-warn-text);
+  }
+
+  .qr-mode-bar {
+    margin-bottom: 1.1rem;
+  }
+
+  /* Layout Utama */
+  .qr-main-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .qr-main-grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+    }
+  }
+
+  .form-card {
+    padding: 1.35rem;
+    gap: 0.95rem;
+  }
+
+  .mode-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .mode-panel[hidden] {
+    display: none;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .field-group .form-label {
+    margin-bottom: 0;
+  }
+
+  .field-hint {
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .qr-textarea {
+    resize: vertical;
+    min-height: 82px;
+    font-family: var(--font-sans);
+  }
+
+  .field-row-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 580px) {
+    .field-row-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .field-row-3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 620px) {
+    .field-row-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .password-wrap {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .password-wrap .form-control {
+    flex: 1;
+  }
+
+  .toggle-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .toggle-item input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  .panel-divider {
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    margin: 0.1rem 0;
+  }
+
+  .style-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .section-subhead {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-subtle);
+  }
+
+  .color-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.1rem;
+  }
+
+  .color-pickers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .color-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .color-field input[type='color'] {
+    width: 36px;
+    height: 30px;
+    padding: 2px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 6px;
+    background: var(--color-surface);
+    cursor: pointer;
+  }
+
+  .preset-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .swatch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.58rem;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--transition);
+  }
+
+  .swatch-btn:hover {
+    border-color: var(--color-primary);
+  }
+
+  .swatch-btn i {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .inline-alert {
+    padding: 0.72rem 0.88rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .inline-alert[hidden] {
+    display: none;
+  }
+
+  .inline-alert.is-warn {
+    background: var(--color-warn-soft);
+    border: 1px solid #fde68a;
+    color: var(--color-warn-text);
+  }
+
+  /* Preview Card */
+  .preview-card {
+    padding: 1.35rem;
+    gap: 0.9rem;
+  }
+
+  @media (min-width: 960px) {
+    .preview-card {
+      position: sticky;
+      top: calc(var(--header-height) + 1rem);
+    }
+  }
+
+  .preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .preview-head h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .qr-canvas-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 290px;
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--color-border-strong);
+    background: var(--color-surface-alt);
+  }
+
+  #qr-canvas {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    display: block;
+  }
+
+  #qr-canvas[hidden] {
+    display: none;
+  }
+
+  .qr-empty {
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    max-width: 28ch;
+  }
+
+  .qr-empty[hidden] {
+    display: none;
+  }
+
+  .qr-empty p {
+    margin: 0;
+  }
+
+  .export-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .export-actions .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .feedback-line {
+    min-height: 1.2em;
+    font-size: 0.82rem;
+    text-align: center;
+  }
+
+  .feedback-line.is-ok {
+    color: var(--color-wa-hover);
+    font-weight: 600;
+  }
+
+  .payload-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.72rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+  }
+
+  .payload-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-subtle);
+  }
+
+  .payload-code {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 110px;
+    overflow-y: auto;
+  }
+
+  /* Panduan */
+  .guide-card {
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .guide-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .guide-card p {
+    margin: 0;
+    font-size: 0.93rem;
+  }
+
+  .help-card {
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+    border-color: #bfdbfe;
+  }
+</style>
+
+<script>
+  type EccLevel = 'L' | 'M' | 'Q' | 'H';
+  type QrMode = 'text' | 'wifi' | 'wa' | 'vcard' | 'email';
+
+  interface QrResult {
+    version: number;
+    size: number;
+    ecc: EccLevel;
+    byteLength: number;
+    modules: boolean[][];
+  }
+
+  // Tabel ISO/IEC 18004 untuk Versi 1 sampai 12
+  const ECC_META: Record<EccLevel, { idx: number; formatBits: number; label: string }> = {
+    L: { idx: 0, formatBits: 1, label: 'L (7%)' },
+    M: { idx: 1, formatBits: 0, label: 'M (15%)' },
+    Q: { idx: 2, formatBits: 3, label: 'Q (25%)' },
+    H: { idx: 3, formatBits: 2, label: 'H (30%)' },
+  };
+
+  const EC_PER_BLOCK: number[][] = [
+    [-1, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18, 20, 24], // L
+    [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22], // M
+    [-1, 13, 22, 18, 26, 18, 24, 18, 22, 20, 24, 28, 26], // Q
+    [-1, 17, 28, 22, 16, 22, 28, 26, 26, 24, 28, 24, 28], // H
+  ];
+
+  const NUM_EC_BLOCKS: number[][] = [
+    [-1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4, 4, 4], // L
+    [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8], // M
+    [-1, 1, 1, 2, 2, 4, 4, 6, 6, 8, 8, 8, 10], // Q
+    [-1, 1, 1, 2, 4, 4, 4, 5, 6, 8, 8, 11, 11], // H
+  ];
+
+  const ALIGN_CENTERS: number[][] = [
+    [],
+    [],
+    [6, 18],
+    [6, 22],
+    [6, 26],
+    [6, 30],
+    [6, 34],
+    [6, 22, 38],
+    [6, 24, 42],
+    [6, 26, 46],
+    [6, 28, 50],
+    [6, 30, 54],
+    [6, 32, 58],
+  ];
+
+  const MAX_VERSION = 12;
+  const MAX_DATA_BYTES: Record<EccLevel, number[]> = {
+    L: [-1, 17, 32, 53, 78, 106, 134, 154, 192, 230, 271, 321, 367],
+    M: [-1, 14, 26, 42, 62, 84, 106, 122, 152, 180, 213, 251, 287],
+    Q: [-1, 11, 20, 32, 46, 60, 74, 86, 108, 130, 151, 177, 203],
+    H: [-1, 7, 14, 24, 34, 44, 58, 64, 84, 98, 119, 137, 155],
+  };
+
+  // --- Matematika Reed-Solomon GF(256) ---
+  const gfMul = (x: number, y: number): number => {
+    let z = 0;
+    for (let i = 7; i >= 0; i--) {
+      z = (z << 1) ^ ((z >>> 7) * 0x11d);
+      z ^= ((y >>> i) & 1) * x;
+    }
+    return z;
+  };
+
+  const rsDivisor = (degree: number): number[] => {
+    const result = new Array<number>(degree).fill(0);
+    result[degree - 1] = 1;
+    let root = 1;
+    for (let i = 0; i < degree; i++) {
+      for (let j = 0; j < degree; j++) {
+        result[j] = gfMul(result[j], root);
+        if (j + 1 < degree) result[j] ^= result[j + 1];
+      }
+      root = gfMul(root, 2);
+    }
+    return result;
+  };
+
+  const rsRemainder = (data: number[], divisor: number[]): number[] => {
+    const result = new Array<number>(divisor.length).fill(0);
+    for (const byte of data) {
+      const factor = byte ^ (result.shift() ?? 0);
+      result.push(0);
+      for (let i = 0; i < divisor.length; i++) {
+        result[i] ^= gfMul(divisor[i], factor);
+      }
+    }
+    return result;
+  };
+
+  const getBit = (value: number, bitIndex: number): boolean => ((value >>> bitIndex) & 1) !== 0;
+
+  const appendBits = (bits: number[], val: number, len: number) => {
+    for (let i = len - 1; i >= 0; i--) {
+      bits.push((val >>> i) & 1);
+    }
+  };
+
+  // --- Pembentukan Matriks QR Code ---
+  const createTemplate = (version: number) => {
+    const size = version * 4 + 17;
+    const modules: boolean[][] = Array.from({ length: size }, () => new Array<boolean>(size).fill(false));
+    const isFunction: boolean[][] = Array.from({ length: size }, () => new Array<boolean>(size).fill(false));
+
+    const setFunc = (x: number, y: number, isDark: boolean) => {
+      if (x < 0 || y < 0 || x >= size || y >= size) return;
+      modules[y][x] = isDark;
+      isFunction[y][x] = true;
+    };
+
+    const drawFormatBits = (ecc: EccLevel, mask: number) => {
+      const data = (ECC_META[ecc].formatBits << 3) | mask;
+      let rem = data;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      const format = ((data << 10) | rem) ^ 0x5412;
+
+      for (let i = 0; i <= 5; i++) setFunc(8, i, getBit(format, i));
+      setFunc(8, 7, getBit(format, 6));
+      setFunc(8, 8, getBit(format, 7));
+      setFunc(7, 8, getBit(format, 8));
+      for (let i = 9; i < 15; i++) setFunc(14 - i, 8, getBit(format, i));
+
+      for (let i = 0; i < 8; i++) setFunc(size - 1 - i, 8, getBit(format, i));
+      for (let i = 8; i < 15; i++) setFunc(8, size - 15 + i, getBit(format, i));
+      setFunc(8, size - 8, true);
+    };
+
+    const drawVersionBits = () => {
+      if (version < 7) return;
+      let rem = version;
+      for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+      const verBits = (version << 12) | rem;
+      for (let i = 0; i < 18; i++) {
+        const bit = getBit(verBits, i);
+        const a = size - 11 + (i % 3);
+        const b = Math.floor(i / 3);
+        setFunc(a, b, bit);
+        setFunc(b, a, bit);
+      }
+    };
+
+    // Timing patterns
+    for (let i = 0; i < size; i++) {
+      setFunc(6, i, i % 2 === 0);
+      setFunc(i, 6, i % 2 === 0);
+    }
+
+    // 3 Finder patterns + separator
+    const finderCenters: [number, number][] = [
+      [3, 3],
+      [size - 4, 3],
+      [3, size - 4],
+    ];
+    for (const [cx, cy] of finderCenters) {
+      for (let dy = -4; dy <= 4; dy++) {
+        for (let dx = -4; dx <= 4; dx++) {
+          const dist = Math.max(Math.abs(dx), Math.abs(dy));
+          setFunc(cx + dx, cy + dy, dist !== 2 && dist !== 4);
+        }
+      }
+    }
+
+    // Alignment patterns
+    const pos = ALIGN_CENTERS[version];
+    for (let i = 0; i < pos.length; i++) {
+      for (let j = 0; j < pos.length; j++) {
+        if (
+          (i === 0 && j === 0) ||
+          (i === 0 && j === pos.length - 1) ||
+          (i === pos.length - 1 && j === 0)
+        ) {
+          continue;
+        }
+        const cx = pos[j];
+        const cy = pos[i];
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            setFunc(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+          }
+        }
+      }
+    }
+
+    // Placeholder format & version
+    drawFormatBits('M', 0);
+    drawVersionBits();
+
+    let freeCount = 0;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (!isFunction[y][x]) freeCount++;
+      }
+    }
+
+    return {
+      size,
+      modules,
+      isFunction,
+      totalCodewords: Math.floor(freeCount / 8),
+      drawFormatBits,
+    };
+  };
+
+  const applyMask = (
+    modules: boolean[][],
+    isFunction: boolean[][],
+    mask: number
+  ) => {
+    const size = modules.length;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (isFunction[y][x]) continue;
+        let invert = false;
+        switch (mask) {
+          case 0:
+            invert = (x + y) % 2 === 0;
+            break;
+          case 1:
+            invert = y % 2 === 0;
+            break;
+          case 2:
+            invert = x % 3 === 0;
+            break;
+          case 3:
+            invert = (x + y) % 3 === 0;
+            break;
+          case 4:
+            invert = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0;
+            break;
+          case 5:
+            invert = ((x * y) % 2) + ((x * y) % 3) === 0;
+            break;
+          case 6:
+            invert = (((x * y) % 2) + ((x * y) % 3)) % 2 === 0;
+            break;
+          case 7:
+            invert = (((x + y) % 2) + ((x * y) % 3)) % 2 === 0;
+            break;
+        }
+        if (invert) modules[y][x] = !modules[y][x];
+      }
+    }
+  };
+
+  const computePenalty = (modules: boolean[][]): number => {
+    const size = modules.length;
+    let penalty = 0;
+
+    // Rule 1: Garis panjang warna sama
+    const scoreRuns = (getCell: (i: number) => boolean) => {
+      let runColor = getCell(0);
+      let runLen = 1;
+      for (let i = 1; i < size; i++) {
+        const c = getCell(i);
+        if (c === runColor) {
+          runLen++;
+        } else {
+          if (runLen >= 5) penalty += 3 + (runLen - 5);
+          runColor = c;
+          runLen = 1;
+        }
+      }
+      if (runLen >= 5) penalty += 3 + (runLen - 5);
+    };
+
+    for (let y = 0; y < size; y++) scoreRuns((x) => modules[y][x]);
+    for (let x = 0; x < size; x++) scoreRuns((y) => modules[y][x]);
+
+    // Rule 2: Blok 2x2 warna sama
+    for (let y = 0; y < size - 1; y++) {
+      for (let x = 0; x < size - 1; x++) {
+        const c = modules[y][x];
+        if (
+          c === modules[y][x + 1] &&
+          c === modules[y + 1][x] &&
+          c === modules[y + 1][x + 1]
+        ) {
+          penalty += 3;
+        }
+      }
+    }
+
+    // Rule 3: Pola mirip finder (1:1:3:1:1 dengan 4 putih di kiri/kanan)
+    const patA = [true, false, true, true, true, false, true, false, false, false, false];
+    const patB = [false, false, false, false, true, false, true, true, true, false, true];
+    const scoreFinderLike = (getCell: (i: number) => boolean) => {
+      for (let start = -4; start <= size - 7; start++) {
+        let matchA = true;
+        let matchB = true;
+        for (let k = 0; k < 11; k++) {
+          const idx = start + k;
+          const v = idx >= 0 && idx < size ? getCell(idx) : false;
+          if (v !== patA[k]) matchA = false;
+          if (v !== patB[k]) matchB = false;
+          if (!matchA && !matchB) break;
+        }
+        if (matchA) penalty += 40;
+        if (matchB) penalty += 40;
+      }
+    };
+
+    for (let y = 0; y < size; y++) scoreFinderLike((x) => modules[y][x]);
+    for (let x = 0; x < size; x++) scoreFinderLike((y) => modules[y][x]);
+
+    // Rule 4: Keseimbangan modul gelap/terang
+    let dark = 0;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (modules[y][x]) dark++;
+      }
+    }
+    const total = size * size;
+    const k = Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1;
+    if (k > 0) penalty += k * 10;
+
+    return penalty;
+  };
+
+  const generateQr = (text: string, ecc: EccLevel): QrResult => {
+    const encoder = new TextEncoder();
+    const bytes = Array.from(encoder.encode(text));
+    const byteLength = bytes.length;
+
+    let version = 0;
+    for (let v = 1; v <= MAX_VERSION; v++) {
+      if (byteLength <= MAX_DATA_BYTES[ecc][v]) {
+        version = v;
+        break;
+      }
+    }
+    if (version === 0) {
+      throw new Error(
+        `Data terlalu panjang (${byteLength} byte) untuk koreksi error ${ecc}. Maksimal ${MAX_DATA_BYTES[ecc][MAX_VERSION]} byte (atau ${MAX_DATA_BYTES.L[MAX_VERSION]} byte pada level L).`
+      );
+    }
+
+    const template = createTemplate(version);
+    const eccIdx = ECC_META[ecc].idx;
+    const numBlocks = NUM_EC_BLOCKS[eccIdx][version];
+    const ecLen = EC_PER_BLOCK[eccIdx][version];
+    const dataCodewords = template.totalCodewords - ecLen * numBlocks;
+
+    // Susun bit aliran data (Byte mode UTF-8)
+    const bits: number[] = [];
+    appendBits(bits, 0b0100, 4);
+    appendBits(bits, byteLength, version <= 9 ? 8 : 16);
+    for (const b of bytes) appendBits(bits, b, 8);
+
+    const maxDataBits = dataCodewords * 8;
+    appendBits(bits, 0, Math.min(4, maxDataBits - bits.length));
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    const dataBytes: number[] = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let val = 0;
+      for (let j = 0; j < 8; j++) val = (val << 1) | bits[i + j];
+      dataBytes.push(val);
+    }
+    for (let pad = 0xec; dataBytes.length < dataCodewords; pad ^= 0xec ^ 0x11) {
+      dataBytes.push(pad);
+    }
+
+    // Bagi blok & hitung Reed-Solomon + interleave
+    const numShortBlocks = numBlocks - (dataCodewords % numBlocks);
+    const shortDataLen = Math.floor(dataCodewords / numBlocks);
+    const divisor = rsDivisor(ecLen);
+
+    const dataBlocks: number[][] = [];
+    const eccBlocks: number[][] = [];
+    let offset = 0;
+    for (let b = 0; b < numBlocks; b++) {
+      const len = shortDataLen + (b < numShortBlocks ? 0 : 1);
+      const block = dataBytes.slice(offset, offset + len);
+      offset += len;
+      dataBlocks.push(block);
+      eccBlocks.push(rsRemainder(block, divisor));
+    }
+
+    const interleaved: number[] = [];
+    const maxBlockLen = shortDataLen + (numShortBlocks < numBlocks ? 1 : 0);
+    for (let i = 0; i < maxBlockLen; i++) {
+      for (let b = 0; b < numBlocks; b++) {
+        if (i < dataBlocks[b].length) interleaved.push(dataBlocks[b][i]);
+      }
+    }
+    for (let i = 0; i < ecLen; i++) {
+      for (let b = 0; b < numBlocks; b++) {
+        interleaved.push(eccBlocks[b][i]);
+      }
+    }
+
+    // Tempatkan codeword ke matriks dengan pola zigzag
+    const size = template.size;
+    let bitIdx = 0;
+    const totalBits = interleaved.length * 8;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) {
+        for (let j = 0; j < 2; j++) {
+          const x = right - j;
+          const upward = ((right + 1) & 2) === 0;
+          const y = upward ? size - 1 - vert : vert;
+          if (!template.isFunction[y][x] && bitIdx < totalBits) {
+            template.modules[y][x] = getBit(interleaved[bitIdx >>> 3], 7 - (bitIdx & 7));
+            bitIdx++;
+          }
+        }
+      }
+    }
+
+    // Pilih mask terbaik (penalti terendah)
+    let bestMask = 0;
+    let bestPenalty = Number.POSITIVE_INFINITY;
+    for (let mask = 0; mask < 8; mask++) {
+      applyMask(template.modules, template.isFunction, mask);
+      template.drawFormatBits(ecc, mask);
+      const score = computePenalty(template.modules);
+      if (score < bestPenalty) {
+        bestPenalty = score;
+        bestMask = mask;
+      }
+      applyMask(template.modules, template.isFunction, mask); // kembalikan
+    }
+
+    applyMask(template.modules, template.isFunction, bestMask);
+    template.drawFormatBits(ecc, bestMask);
+
+    return {
+      version,
+      size,
+      ecc,
+      byteLength,
+      modules: template.modules,
+    };
+  };
+
+  // --- Kontras Warna ---
+  const hexToRgb = (hex: string): [number, number, number] => {
+    const clean = hex.replace('#', '');
+    return [
+      parseInt(clean.slice(0, 2), 16) || 0,
+      parseInt(clean.slice(2, 4), 16) || 0,
+      parseInt(clean.slice(4, 6), 16) || 0,
+    ];
+  };
+
+  const relativeLuminance = (hex: string): number => {
+    const [r, g, b] = hexToRgb(hex).map((v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+
+  const contrastRatio = (hex1: string, hex2: string): number => {
+    const l1 = relativeLuminance(hex1);
+    const l2 = relativeLuminance(hex2);
+    const hi = Math.max(l1, l2);
+    const lo = Math.min(l1, l2);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  // --- Helper Format Payload ---
+  const escapeWifi = (str: string): string =>
+    str.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/:/g, '\\:').replace(/"/g, '\\"');
+
+  const escapeVcard = (str: string): string =>
+    str.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
+
+  const escapeXml = (str: string): string =>
+    str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const normalizeWaPhone = (raw: string): string => {
+    const digits = raw.replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.startsWith('0')) return `62${digits.slice(1)}`;
+    if (digits.startsWith('8')) return `62${digits}`;
+    return digits;
+  };
+
+  // --- Referensi DOM ---
+  const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-qr-mode]'));
+  const modePanels = Array.from(document.querySelectorAll<HTMLElement>('[data-mode-panel]'));
+
+  const inputText = document.getElementById('input-text') as HTMLTextAreaElement | null;
+  const wifiSsid = document.getElementById('wifi-ssid') as HTMLInputElement | null;
+  const wifiSecurity = document.getElementById('wifi-security') as HTMLSelectElement | null;
+  const wifiPassword = document.getElementById('wifi-password') as HTMLInputElement | null;
+  const wifiHidden = document.getElementById('wifi-hidden') as HTMLInputElement | null;
+  const toggleWifiPassBtn = document.getElementById('toggle-wifi-pass') as HTMLButtonElement | null;
+
+  const waPhone = document.getElementById('wa-phone') as HTMLInputElement | null;
+  const waMessage = document.getElementById('wa-message') as HTMLTextAreaElement | null;
+
+  const vcardName = document.getElementById('vcard-name') as HTMLInputElement | null;
+  const vcardOrg = document.getElementById('vcard-org') as HTMLInputElement | null;
+  const vcardPhone = document.getElementById('vcard-phone') as HTMLInputElement | null;
+  const vcardEmail = document.getElementById('vcard-email') as HTMLInputElement | null;
+  const vcardUrl = document.getElementById('vcard-url') as HTMLInputElement | null;
+
+  const emailTo = document.getElementById('email-to') as HTMLInputElement | null;
+  const emailSubject = document.getElementById('email-subject') as HTMLInputElement | null;
+  const emailBody = document.getElementById('email-body') as HTMLTextAreaElement | null;
+
+  const labelInput = document.getElementById('qr-label') as HTMLInputElement | null;
+  const eccSelect = document.getElementById('qr-ecc') as HTMLSelectElement | null;
+  const sizeSelect = document.getElementById('qr-size') as HTMLSelectElement | null;
+  const marginSelect = document.getElementById('qr-margin') as HTMLSelectElement | null;
+  const fgInput = document.getElementById('qr-fg') as HTMLInputElement | null;
+  const bgInput = document.getElementById('qr-bg') as HTMLInputElement | null;
+  const swatchButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.swatch-btn'));
+
+  const statusTextEl = document.getElementById('qr-status-text');
+  const versionTextEl = document.getElementById('qr-version-text');
+  const bytesTextEl = document.getElementById('qr-bytes-text');
+  const eccTextEl = document.getElementById('qr-ecc-text');
+  const errorEl = document.getElementById('qr-error');
+  const contrastWarnEl = document.getElementById('qr-contrast-warn');
+
+  const canvasEl = document.getElementById('qr-canvas') as HTMLCanvasElement | null;
+  const emptyEl = document.getElementById('qr-empty');
+  const payloadPreviewEl = document.getElementById('qr-payload-preview');
+  const feedbackEl = document.getElementById('qr-action-feedback');
+
+  const downloadPngBtn = document.getElementById('btn-download-png') as HTMLButtonElement | null;
+  const downloadSvgBtn = document.getElementById('btn-download-svg') as HTMLButtonElement | null;
+  const copyImgBtn = document.getElementById('btn-copy-img') as HTMLButtonElement | null;
+  const copyPayloadBtn = document.getElementById('btn-copy-payload') as HTMLButtonElement | null;
+
+  let currentMode: QrMode = 'text';
+  let currentQr: QrResult | null = null;
+  let currentPayload = '';
+  let feedbackTimer: number | undefined;
+
+  const setFeedback = (msg: string, isOk = false) => {
+    if (!feedbackEl) return;
+    feedbackEl.textContent = msg;
+    feedbackEl.classList.toggle('is-ok', isOk);
+    if (feedbackTimer !== undefined) window.clearTimeout(feedbackTimer);
+    if (msg) {
+      feedbackTimer = window.setTimeout(() => {
+        feedbackEl.textContent = '';
+        feedbackEl.classList.remove('is-ok');
+      }, 2600);
+    }
+  };
+
+  const setExportDisabled = (disabled: boolean) => {
+    [downloadPngBtn, downloadSvgBtn, copyImgBtn, copyPayloadBtn].forEach((btn) => {
+      if (btn) btn.disabled = disabled;
+    });
+  };
+
+  const buildPayload = (): string => {
+    if (currentMode === 'text') {
+      return (inputText?.value ?? '').trim();
+    }
+
+    if (currentMode === 'wifi') {
+      const ssid = (wifiSsid?.value ?? '').trim();
+      if (!ssid) return '';
+      const sec = wifiSecurity?.value ?? 'WPA';
+      const pass = sec === 'nopass' ? '' : (wifiPassword?.value ?? '');
+      const hidden = wifiHidden?.checked ? 'true' : 'false';
+      return `WIFI:T:${sec};S:${escapeWifi(ssid)};P:${escapeWifi(pass)};H:${hidden};;`;
+    }
+
+    if (currentMode === 'wa') {
+      const phone = normalizeWaPhone(waPhone?.value ?? '');
+      if (!phone) return '';
+      const msg = (waMessage?.value ?? '').trim();
+      return msg ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/${phone}`;
+    }
+
+    if (currentMode === 'vcard') {
+      const name = (vcardName?.value ?? '').trim();
+      const org = (vcardOrg?.value ?? '').trim();
+      const phone = (vcardPhone?.value ?? '').trim();
+      const email = (vcardEmail?.value ?? '').trim();
+      const url = (vcardUrl?.value ?? '').trim();
+      if (!name && !phone && !email) return '';
+
+      const lines = ['BEGIN:VCARD', 'VERSION:3.0'];
+      if (name) {
+        lines.push(`FN:${escapeVcard(name)}`);
+        lines.push(`N:;${escapeVcard(name)};;;`);
+      }
+      if (org) lines.push(`ORG:${escapeVcard(org)}`);
+      if (phone) lines.push(`TEL;TYPE=CELL:${escapeVcard(phone)}`);
+      if (email) lines.push(`EMAIL:${escapeVcard(email)}`);
+      if (url) lines.push(`URL:${escapeVcard(url)}`);
+      lines.push('END:VCARD');
+      return lines.join('\n');
+    }
+
+    // Mode email
+    const to = (emailTo?.value ?? '').trim();
+    if (!to) return '';
+    const params = new URLSearchParams();
+    const subject = (emailSubject?.value ?? '').trim();
+    const body = (emailBody?.value ?? '').trim();
+    if (subject) params.set('subject', subject);
+    if (body) params.set('body', body);
+    const qs = params.toString();
+    return qs ? `mailto:${to}?${qs}` : `mailto:${to}`;
+  };
+
+  const renderQrToCanvas = (
+    targetCanvas: HTMLCanvasElement,
+    qr: QrResult,
+    targetSize: number,
+    margin: number,
+    fg: string,
+    bg: string,
+    labelText: string
+  ) => {
+    const totalModules = qr.size + margin * 2;
+    const modulePx = Math.max(2, Math.floor(targetSize / totalModules));
+    const qrPx = totalModules * modulePx;
+    const cleanLabel = labelText.trim();
+    const labelPad = cleanLabel ? Math.round(qrPx * 0.13) : 0;
+
+    targetCanvas.width = qrPx;
+    targetCanvas.height = qrPx + labelPad;
+
+    const ctx = targetCanvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+
+    ctx.fillStyle = fg;
+    for (let y = 0; y < qr.size; y++) {
+      for (let x = 0; x < qr.size; x++) {
+        if (qr.modules[y][x]) {
+          ctx.fillRect((x + margin) * modulePx, (y + margin) * modulePx, modulePx, modulePx);
+        }
+      }
+    }
+
+    if (cleanLabel) {
+      const fontSize = Math.max(13, Math.round(qrPx * 0.052));
+      ctx.font = `700 ${fontSize}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = fg;
+      const maxWidth = qrPx - modulePx * margin * 2;
+      ctx.fillText(cleanLabel, qrPx / 2, qrPx + labelPad * 0.34, Math.max(80, maxWidth));
+    }
+  };
+
+  const buildSvgString = (
+    qr: QrResult,
+    margin: number,
+    fg: string,
+    bg: string,
+    labelText: string
+  ): string => {
+    const totalModules = qr.size + margin * 2;
+    const cleanLabel = labelText.trim();
+    const extraUnits = cleanLabel ? Math.max(4, Math.round(totalModules * 0.12)) : 0;
+    const viewH = totalModules + extraUnits;
+
+    const parts: string[] = [];
+    for (let y = 0; y < qr.size; y++) {
+      for (let x = 0; x < qr.size; x++) {
+        if (qr.modules[y][x]) {
+          parts.push(`M${x + margin} ${y + margin}h1v1h-1z`);
+        }
+      }
+    }
+
+    const fontSize = (totalModules * 0.052).toFixed(2);
+    const labelY = (totalModules + extraUnits * 0.38).toFixed(2);
+    const labelMarkup = cleanLabel
+      ? `<text x="${(totalModules / 2).toFixed(2)}" y="${labelY}" text-anchor="middle" dominant-baseline="middle" fill="${fg}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="700" font-size="${fontSize}">${escapeXml(cleanLabel)}</text>`
+      : '';
+
+    return [
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalModules} ${viewH}" width="1024" height="${Math.round((1024 * viewH) / totalModules)}" shape-rendering="crispEdges">`,
+      `<rect width="100%" height="100%" fill="${bg}"/>`,
+      `<path d="${parts.join('')}" fill="${fg}"/>`,
+      labelMarkup,
+      `</svg>`,
+    ].join('');
+  };
+
+  const updateContrastWarning = (fg: string, bg: string) => {
+    if (!contrastWarnEl) return;
+    const ratio = contrastRatio(fg, bg);
+    const fgLum = relativeLuminance(fg);
+    const bgLum = relativeLuminance(bg);
+
+    if (fgLum >= bgLum) {
+      contrastWarnEl.textContent =
+        'Peringatan: Warna kode lebih terang dari latar belakang (terbalik). Sebagian kamera HP dapat gagal memindai—sebaiknya gunakan warna gelap di atas latar terang.';
+      contrastWarnEl.hidden = false;
+    } else if (ratio < 3.0) {
+      contrastWarnEl.textContent = `Peringatan: Kontras warna terlalu rendah (${ratio.toFixed(1)}:1). Pilih warna kode yang lebih gelap agar mudah dibaca pemindai.`;
+      contrastWarnEl.hidden = false;
+    } else {
+      contrastWarnEl.hidden = true;
+      contrastWarnEl.textContent = '';
+    }
+  };
+
+  const updateWifiPassState = () => {
+    if (!wifiPassword || !wifiSecurity) return;
+    const isOpen = wifiSecurity.value === 'nopass';
+    wifiPassword.disabled = isOpen;
+    if (toggleWifiPassBtn) toggleWifiPassBtn.disabled = isOpen;
+  };
+
+  const refresh = () => {
+    const ecc = (eccSelect?.value ?? 'M') as EccLevel;
+    const margin = Number(marginSelect?.value ?? '4') || 4;
+    const fg = fgInput?.value ?? '#0f172a';
+    const bg = bgInput?.value ?? '#ffffff';
+    const labelText = labelInput?.value ?? '';
+
+    if (eccTextEl) eccTextEl.textContent = ECC_META[ecc].label;
+    updateContrastWarning(fg, bg);
+
+    const payload = buildPayload();
+    currentPayload = payload;
+    if (payloadPreviewEl) {
+      payloadPreviewEl.textContent = payload || '—';
+    }
+
+    if (!payload) {
+      currentQr = null;
+      if (canvasEl) canvasEl.hidden = true;
+      if (emptyEl) emptyEl.hidden = false;
+      if (errorEl) errorEl.hidden = true;
+      if (statusTextEl) {
+        statusTextEl.textContent = 'Menunggu input';
+        statusTextEl.classList.remove('is-ok', 'is-warn');
+      }
+      if (versionTextEl) versionTextEl.textContent = '—';
+      if (bytesTextEl) bytesTextEl.textContent = '0 byte';
+      setExportDisabled(true);
+      return;
+    }
+
+    try {
+      const qr = generateQr(payload, ecc);
+      currentQr = qr;
+
+      if (errorEl) {
+        errorEl.hidden = true;
+        errorEl.textContent = '';
+      }
+      if (canvasEl) {
+        renderQrToCanvas(canvasEl, qr, 340, margin, fg, bg, labelText);
+        canvasEl.hidden = false;
+      }
+      if (emptyEl) emptyEl.hidden = true;
+      if (statusTextEl) {
+        statusTextEl.textContent = 'Siap dipindai';
+        statusTextEl.classList.add('is-ok');
+        statusTextEl.classList.remove('is-warn');
+      }
+      if (versionTextEl) versionTextEl.textContent = `V${qr.version} (${qr.size}×${qr.size})`;
+      if (bytesTextEl) bytesTextEl.textContent = `${qr.byteLength} byte`;
+      setExportDisabled(false);
+    } catch (err) {
+      currentQr = null;
+      if (canvasEl) canvasEl.hidden = true;
+      if (emptyEl) emptyEl.hidden = false;
+      if (errorEl) {
+        errorEl.textContent = err instanceof Error ? err.message : 'Gagal membuat QR Code.';
+        errorEl.hidden = false;
+      }
+      if (statusTextEl) {
+        statusTextEl.textContent = 'Data terlalu panjang';
+        statusTextEl.classList.add('is-warn');
+        statusTextEl.classList.remove('is-ok');
+      }
+      if (versionTextEl) versionTextEl.textContent = 'Melebihi V12';
+      if (bytesTextEl) {
+        bytesTextEl.textContent = `${new TextEncoder().encode(payload).length} byte`;
+      }
+      setExportDisabled(true);
+    }
+  };
+
+  // --- Event Listeners ---
+  const selectMode = (mode: QrMode) => {
+    currentMode = mode;
+    modeButtons.forEach((btn) => {
+      const active = btn.dataset.qrMode === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    modePanels.forEach((panel) => {
+      panel.hidden = panel.dataset.modePanel !== mode;
+    });
+    refresh();
+  };
+
+  modeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.qrMode as QrMode | undefined;
+      if (mode) selectMode(mode);
+    });
+  });
+
+  const watchedInputs: (HTMLElement | null)[] = [
+    inputText,
+    wifiSsid,
+    wifiSecurity,
+    wifiPassword,
+    wifiHidden,
+    waPhone,
+    waMessage,
+    vcardName,
+    vcardOrg,
+    vcardPhone,
+    vcardEmail,
+    vcardUrl,
+    emailTo,
+    emailSubject,
+    emailBody,
+    labelInput,
+    eccSelect,
+    sizeSelect,
+    marginSelect,
+    fgInput,
+    bgInput,
+  ];
+
+  watchedInputs.forEach((el) => {
+    el?.addEventListener('input', refresh);
+    el?.addEventListener('change', () => {
+      updateWifiPassState();
+      refresh();
+    });
+  });
+
+  swatchButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const fg = btn.dataset.fg;
+      const bg = btn.dataset.bg;
+      if (fg && fgInput) fgInput.value = fg;
+      if (bg && bgInput) bgInput.value = bg;
+      refresh();
+    });
+  });
+
+  toggleWifiPassBtn?.addEventListener('click', () => {
+    if (!wifiPassword) return;
+    const show = wifiPassword.type === 'password';
+    wifiPassword.type = show ? 'text' : 'password';
+    toggleWifiPassBtn.textContent = show ? 'Sembunyi' : 'Lihat';
+    toggleWifiPassBtn.setAttribute('aria-pressed', String(show));
+  });
+
+  const triggerDownload = (url: string, filename: string) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  downloadPngBtn?.addEventListener('click', () => {
+    if (!currentQr) return;
+    const exportSize = Number(sizeSelect?.value ?? '1024') || 1024;
+    const margin = Number(marginSelect?.value ?? '4') || 4;
+    const fg = fgInput?.value ?? '#0f172a';
+    const bg = bgInput?.value ?? '#ffffff';
+    const labelText = labelInput?.value ?? '';
+
+    const outCanvas = document.createElement('canvas');
+    renderQrToCanvas(outCanvas, currentQr, exportSize, margin, fg, bg, labelText);
+
+    const filename = `qr-${currentMode}-${exportSize}px-zaycomcell.png`;
+    if (typeof outCanvas.toBlob === 'function') {
+      outCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        triggerDownload(url, filename);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setFeedback(`PNG ${exportSize} px berhasil diunduh.`, true);
+      }, 'image/png');
+    } else {
+      triggerDownload(outCanvas.toDataURL('image/png'), filename);
+      setFeedback(`PNG ${exportSize} px berhasil diunduh.`, true);
+    }
+  });
+
+  downloadSvgBtn?.addEventListener('click', () => {
+    if (!currentQr) return;
+    const margin = Number(marginSelect?.value ?? '4') || 4;
+    const fg = fgInput?.value ?? '#0f172a';
+    const bg = bgInput?.value ?? '#ffffff';
+    const labelText = labelInput?.value ?? '';
+
+    const svg = buildSvgString(currentQr, margin, fg, bg, labelText);
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    triggerDownload(url, `qr-${currentMode}-vektor-zaycomcell.svg`);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setFeedback('SVG vektor berhasil diunduh.', true);
+  });
+
+  copyImgBtn?.addEventListener('click', async () => {
+    if (!currentQr) return;
+    const margin = Number(marginSelect?.value ?? '4') || 4;
+    const fg = fgInput?.value ?? '#0f172a';
+    const bg = bgInput?.value ?? '#ffffff';
+    const labelText = labelInput?.value ?? '';
+
+    if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
+      setFeedback('Browser ini belum mendukung salin gambar langsung—silakan Unduh PNG.');
+      return;
+    }
+
+    const outCanvas = document.createElement('canvas');
+    renderQrToCanvas(outCanvas, currentQr, 1024, margin, fg, bg, labelText);
+    outCanvas.toBlob(async (blob) => {
+      if (!blob) return;
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        setFeedback('Gambar QR berhasil disalin ke clipboard.', true);
+      } catch {
+        setFeedback('Gagal menyalin gambar—gunakan tombol Unduh PNG.');
+      }
+    }, 'image/png');
+  });
+
+  copyPayloadBtn?.addEventListener('click', async () => {
+    if (!currentPayload) return;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(currentPayload);
+        setFeedback('Isi teks QR berhasil disalin.', true);
+        return;
+      }
+    } catch {
+      // lanjut ke fallback
+    }
+
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = currentPayload;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setFeedback(
+        copied ? 'Isi teks QR berhasil disalin.' : 'Gagal menyalin teks.',
+        copied
+      );
+    } catch {
+      setFeedback('Gagal menyalin teks.');
+    }
+  });
+
+  updateWifiPassState();
+  refresh();
+</script>

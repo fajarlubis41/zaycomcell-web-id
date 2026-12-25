@@ -18,7 +18,7 @@ const totalCodes = BRAND_TOOLS.reduce(
 
 <Layout
   title="Mini-Tool, Tes Perangkat & Cheat Sheet Teknisi — Zaycomcell Hub"
-  description="Alat tes layar & dead pixel, tes keyboard online, tes speaker & mikrofon, tes kamera & webcam, tes mouse & double-click, contekan tombol boot Android, kode dialer, dan checklist instal ulang Windows."
+  description="Alat tes layar & dead pixel, tes keyboard online, tes speaker & mikrofon, tes kamera & webcam, tes mouse & double-click, generator QR code lokal, contekan tombol boot Android, kode dialer, dan checklist instal ulang Windows."
 >
   <section class="page-head">
     <div class="container">
@@ -31,7 +31,7 @@ const totalCodes = BRAND_TOOLS.reduce(
       </p>
 
       <div class="summary-chips" aria-label="Ringkasan utilitas">
-        <span class="badge badge-accent">5 alat uji browser</span>
+        <span class="badge badge-accent">6 alat uji browser</span>
         <span class="badge">{BRAND_TOOLS.length} merek HP</span>
         <span class="badge badge-accent">{totalCodes} kode dialer</span>
         <span class="badge badge-success">{totalChecklistItems} poin checklist</span>
@@ -177,6 +177,31 @@ const totalCodes = BRAND_TOOLS.reduce(
           <div class="card-footer">
             <a class="btn btn-primary btn-sm" href="/tes-mouse/">
               Buka Tes Mouse →
+            </a>
+          </div>
+        </article>
+
+        <article class="card card-interactive interactive-card interactive-card-teal">
+          <div class="interactive-card-head">
+            <span class="badge badge-success">Utilitas &amp; Konter</span>
+            <span class="subtle">100% Lokal</span>
+          </div>
+
+          <h3>Generator QR Code Lokal</h3>
+          <p class="muted">
+            Buat QR Code untuk link, Wi-Fi, WhatsApp, kontak vCard, dan email tanpa watermark
+            atau kedaluwarsa, lalu unduh langsung sebagai PNG tajam atau SVG vektor.
+          </p>
+
+          <div class="interactive-meta-tags">
+            <span class="meta-tag">Wi-Fi &amp; WhatsApp</span>
+            <span class="meta-tag">PNG / SVG</span>
+            <span class="meta-tag">Tanpa Watermark</span>
+          </div>
+
+          <div class="card-footer">
+            <a class="btn btn-dark btn-sm" href="/qr-code/">
+              Buka Generator QR →
             </a>
           </div>
         </article>
@@ -549,6 +574,10 @@ const totalCodes = BRAND_TOOLS.reduce(
 
   .interactive-card-amber {
     border-top-color: #d97706;
+  }
+
+  .interactive-card-teal {
+    border-top-color: #0d9488;
   }
 
   .interactive-card h3 {

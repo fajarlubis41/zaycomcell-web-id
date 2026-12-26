@@ -1,0 +1,948 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Tes Refresh Rate Layar (Hz) & Frame Jank Online — Zaycomcell Hub"
+  description="Alat tes refresh rate layar (60Hz, 90Hz, 120Hz, 144Hz+) gratis di browser. Cek Hz aktual, frame time, grafik frame jank, dan uji ghosting gerak pada layar HP maupun laptop."
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="badge badge-accent">Alat Interaktif Browser · HP &amp; Laptop</span>
+      <h1>Tes Refresh Rate Layar (Hz) &amp; Frame Jank</h1>
+      <p class="section-lead">
+        Ukur kecepatan penyegaran layar (60 Hz, 90 Hz, 120 Hz, hingga 144+ Hz) yang diterima
+        browser secara <em>real-time</em>, pantau kestabilan <em>frame time</em>, serta bandingkan
+        kehalusan gerak dan <em>ghosting</em> layar.
+      </p>
+
+      <div class="head-actions">
+        <a class="btn btn-outline btn-sm" href="/tools/">← Kembali ke Cheat Sheet</a>
+        <a class="btn btn-outline btn-sm" href="/tes-layar/">Tes Layar &amp; Pixel →</a>
+        <a class="btn btn-outline btn-sm" href="/tes-kamera/">Tes Kamera →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panel Pengukuran Utama -->
+  <section class="section section-tight">
+    <div class="container">
+      <!-- Strip Statistik Real-Time -->
+      <div class="stat-strip" aria-live="polite" aria-label="Hasil pengukuran refresh rate">
+        <div class="stat-box stat-box-primary">
+          <span class="spec-label">Refresh Rate Aktual</span>
+          <strong id="hz-main-value" class="stat-value">Mengukur…</strong>
+          <span id="hz-tier-sub" class="stat-sub">Menunggu stabilisasi frame</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="spec-label">Frame Time Rata-Rata</span>
+          <strong id="hz-frametime-value" class="stat-value">— ms</strong>
+          <span id="hz-frametime-sub" class="stat-sub">60 Hz ≈ 16.7 ms · 120 Hz ≈ 8.3 ms</span>
+        </div>
+
+        <div class="stat-box">
+          <span class="spec-label">Kestabilan (Jitter)</span>
+          <strong id="hz-jitter-value" class="stat-value">— ms</strong>
+          <span id="hz-jitter-sub" class="stat-sub">Selisih variasi antar frame</span>
+        </div>
+
+        <div id="hz-jank-box" class="stat-box">
+          <span class="spec-label">Frame Loncat (Jank)</span>
+          <strong id="hz-jank-value" class="stat-value">0</strong>
+          <span id="hz-jank-sub" class="stat-sub">Frame melambat &gt; 1.65× normal</span>
+        </div>
+      </div>
+
+      <!-- Toolbar Pengaturan -->
+      <div class="card hz-toolbar">
+        <div class="toolbar-group">
+          <label class="inline-field" for="hz-speed">
+            <span>Kecepatan:</span>
+            <select id="hz-speed" class="form-control form-control-compact">
+              <option value="240">Pelan (240 px/dtk)</option>
+              <option value="480" selected>Sedang (480 px/dtk)</option>
+              <option value="820">Cepat (820 px/dtk)</option>
+            </select>
+          </label>
+
+          <label class="inline-field" for="hz-pattern">
+            <span>Pola Objek:</span>
+            <select id="hz-pattern" class="form-control form-control-compact">
+              <option value="block" selected>Blok Kontras</option>
+              <option value="bars">Garis Vertikal (Cek Ghosting)</option>
+              <option value="text">Teks Bergerak</option>
+            </select>
+          </label>
+
+          <label class="inline-field" for="hz-theme">
+            <span>Latar:</span>
+            <select id="hz-theme" class="form-control form-control-compact">
+              <option value="dark" selected>Gelap</option>
+              <option value="gray">Abu-abu Netral</option>
+              <option value="light">Terang</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="toolbar-actions">
+          <button id="hz-pause-btn" type="button" class="btn btn-outline btn-sm">
+            Jeda Gerak
+          </button>
+          <button id="hz-fullscreen-btn" type="button" class="btn btn-dark btn-sm">
+            Layar Penuh
+          </button>
+          <button id="hz-reset-btn" type="button" class="btn btn-outline btn-sm">
+            Reset Ukur
+          </button>
+        </div>
+      </div>
+
+      <!-- Kanvas Simulasi Perbandingan Refresh Rate -->
+      <div id="hz-stage" class="card motion-stage-card">
+        <div class="motion-head">
+          <div>
+            <h2>Perbandingan Gerak (Penuh vs ½ vs ¼ Refresh Rate)</h2>
+            <p class="subtle">
+              Amati baris paling atas dibanding baris bawahnya. Semakin tinggi Hz layar, objek
+              bergerak lebih halus dan bayangan teks/garis lebih tajam.
+            </p>
+          </div>
+          <span id="hz-badge-live" class="badge badge-accent">Live rAF</span>
+        </div>
+
+        <div class="motion-canvas-wrap">
+          <canvas
+            id="hz-motion-canvas"
+            aria-label="Simulasi perbandingan kehalusan refresh rate layar"
+          ></canvas>
+        </div>
+
+        <button id="hz-fs-exit" type="button" class="fs-exit-btn" hidden>
+          Keluar Fullscreen ×
+        </button>
+      </div>
+
+      <!-- Grafik Frame Time Real-Time -->
+      <div class="card graph-card">
+        <div class="graph-head">
+          <div>
+            <h3>Grafik Waktu Antar Frame (120 Frame Terakhir)</h3>
+            <span class="subtle">
+              Garis putus-putus menandai target normal. Lonjakan batang kuning/merah menandakan
+              <em>frame jank</em> (patah-patah sesaat).
+            </span>
+          </div>
+          <span id="hz-minmax-pill" class="mono-pill">Min — · Maks — ms</span>
+        </div>
+
+        <div class="graph-canvas-wrap">
+          <canvas
+            id="hz-graph-canvas"
+            aria-label="Grafik kestabilan waktu antar frame dalam milidetik"
+          ></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panduan Membaca Hasil Tes -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Panduan Membaca Hasil Tes Refresh Rate</h2>
+        <p class="section-lead">
+          Beberapa penyebab umum mengapa angka Hz terbaca lebih rendah dari spesifikasi layar
+          atau muncul <em>frame jank</em> saat diuji.
+        </p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card guide-card">
+          <h3>Layar 120 Hz Tapi Terbaca 60 Hz</h3>
+          <p class="muted">
+            Periksa pengaturan layar HP/Windows dan pastikan mode <strong>Tinggi / Adaptif</strong>
+            aktif (bukan Standar 60 Hz). Matikan juga <strong>Mode Hemat Daya (Battery Saver)</strong>
+            karena sistem otomatis menurunkan refresh rate ke 60 Hz untuk menghemat baterai.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Catatan Khusus Browser iPhone / iPad</h3>
+          <p class="muted">
+            Pada iPhone dan iPad dengan layar ProMotion 120 Hz, browser Safari maupun Chrome
+            secara bawaan sering membatasi animasi halaman web di kisaran <strong>60 fps</strong>
+            demi efisiensi daya, sehingga pembacaan web tetap tampil 60 Hz.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Cek Ghosting Pada Layar LCD Gantian</h3>
+          <p class="muted">
+            Ganti pola objek ke <strong>Garis Vertikal</strong> dengan kecepatan
+            <strong>Cepat</strong>. Jika muncul jejak bayangan panjang di belakang garis (<em>smearing</em>),
+            waktu respons piksel panel LCD cenderung lambat—ciri khas beberapa layar pengganti non-original.
+          </p>
+        </article>
+
+        <article class="card guide-card help-card">
+          <h3>Layar Patah-Patah atau Sentuhan Kurang Responsif?</h3>
+          <p class="muted">
+            Lanjutkan pengecekan titik sentuh di halaman Tes Layar, atau konsultasikan gejala HP
+            dan laptop Anda langsung lewat halaman Jasa.
+          </p>
+          <div class="guide-actions">
+            <a class="btn btn-outline btn-sm" href="/tes-layar/">Buka Tes Layar</a>
+            <a class="btn btn-primary btn-sm" href="/jasa/">Konsultasi Jasa</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: 2.35rem 1.85rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-head h1 {
+    margin-top: 0.7rem;
+  }
+
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.15rem;
+  }
+
+  .section-tight {
+    padding-block: 1.9rem 2.75rem;
+  }
+
+  .section-alt {
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-border);
+  }
+
+  /* Strip Statistik */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  @media (min-width: 820px) {
+    .stat-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .stat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .stat-box-primary {
+    border-color: #bfdbfe;
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+  }
+
+  .stat-box.has-warn {
+    border-color: #f59e0b;
+    background: var(--color-warn-soft);
+  }
+
+  .spec-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+  }
+
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    color: var(--color-text);
+  }
+
+  .stat-box-primary .stat-value {
+    color: var(--color-primary);
+  }
+
+  .stat-sub {
+    font-size: 0.77rem;
+    color: var(--color-text-muted);
+    line-height: 1.35;
+  }
+
+  /* Toolbar */
+  .hz-toolbar {
+    padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 960px) {
+    .hz-toolbar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1rem;
+  }
+
+  .inline-field {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .form-control-compact {
+    width: auto;
+    min-width: 155px;
+    padding: 0.36rem 0.65rem;
+    font-size: 0.84rem;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  /* Kanvas Simulasi Gerak */
+  .motion-stage-card {
+    position: relative;
+    padding: 1.2rem;
+    gap: 0.9rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .motion-stage-card:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    border: 0;
+    padding: 1.5rem;
+    background: #020617;
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .motion-stage-card:fullscreen .subtle {
+    color: #94a3b8;
+  }
+
+  .motion-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .motion-head h2 {
+    margin: 0 0 0.2rem;
+    font-size: 1.12rem;
+  }
+
+  .motion-head p {
+    margin: 0;
+    font-size: 0.86rem;
+    max-width: 72ch;
+  }
+
+  .motion-canvas-wrap {
+    width: 100%;
+    height: 270px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--color-border-strong);
+  }
+
+  .motion-stage-card:fullscreen .motion-canvas-wrap {
+    height: 62vh;
+  }
+
+  #hz-motion-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .fs-exit-btn {
+    position: fixed;
+    top: max(16px, env(safe-area-inset-top));
+    right: max(16px, env(safe-area-inset-right));
+    z-index: 10000;
+    padding: 0.48rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid rgba(254, 202, 202, 0.5);
+    background: rgba(220, 38, 38, 0.9);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .fs-exit-btn[hidden] {
+    display: none;
+  }
+
+  /* Grafik Frame Time */
+  .graph-card {
+    padding: 1.2rem;
+    gap: 0.85rem;
+  }
+
+  .graph-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .graph-head h3 {
+    margin: 0 0 0.2rem;
+    font-size: 1.06rem;
+  }
+
+  .graph-head span.subtle {
+    font-size: 0.84rem;
+    display: block;
+    max-width: 72ch;
+  }
+
+  .mono-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.24rem 0.6rem;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+
+  .graph-canvas-wrap {
+    width: 100%;
+    height: 150px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    background: #0f172a;
+  }
+
+  #hz-graph-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Panduan */
+  .guide-card {
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .guide-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .guide-card p {
+    margin: 0;
+    font-size: 0.93rem;
+  }
+
+  .help-card {
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+    border-color: #bfdbfe;
+  }
+
+  .guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+</style>
+
+<script>
+  type PatternMode = 'block' | 'bars' | 'text';
+  type ThemeMode = 'dark' | 'gray' | 'light';
+
+  interface ThemePalette {
+    bg: string;
+    laneAlt: string;
+    divider: string;
+    labelBg: string;
+    labelText: string;
+    objPrimary: string;
+    objSecondary: string;
+    objAccent: string;
+  }
+
+  const THEMES: Record<ThemeMode, ThemePalette> = {
+    dark: {
+      bg: '#090d16',
+      laneAlt: '#0f172a',
+      divider: '#1e293b',
+      labelBg: 'rgba(15, 23, 42, 0.88)',
+      labelText: '#e2e8f0',
+      objPrimary: '#38bdf8',
+      objSecondary: '#f8fafc',
+      objAccent: '#22c55e',
+    },
+    gray: {
+      bg: '#334155',
+      laneAlt: '#3b495e',
+      divider: '#475569',
+      labelBg: 'rgba(15, 23, 42, 0.82)',
+      labelText: '#f8fafc',
+      objPrimary: '#facc15',
+      objSecondary: '#ffffff',
+      objAccent: '#38bdf8',
+    },
+    light: {
+      bg: '#f8fafc',
+      laneAlt: '#eef2f6',
+      divider: '#cbd5e1',
+      labelBg: 'rgba(255, 255, 255, 0.92)',
+      labelText: '#0f172a',
+      objPrimary: '#1d4ed8',
+      objSecondary: '#0f172a',
+      objAccent: '#15803d',
+    },
+  };
+
+  // Elemen DOM
+  const hzMainEl = document.getElementById('hz-main-value');
+  const hzTierEl = document.getElementById('hz-tier-sub');
+  const frameTimeEl = document.getElementById('hz-frametime-value');
+  const frameTimeSubEl = document.getElementById('hz-frametime-sub');
+  const jitterEl = document.getElementById('hz-jitter-value');
+  const jitterSubEl = document.getElementById('hz-jitter-sub');
+  const jankBoxEl = document.getElementById('hz-jank-box');
+  const jankEl = document.getElementById('hz-jank-value');
+  const jankSubEl = document.getElementById('hz-jank-sub');
+  const minMaxPillEl = document.getElementById('hz-minmax-pill');
+  const liveBadgeEl = document.getElementById('hz-badge-live');
+
+  const speedSelect = document.getElementById('hz-speed') as HTMLSelectElement | null;
+  const patternSelect = document.getElementById('hz-pattern') as HTMLSelectElement | null;
+  const themeSelect = document.getElementById('hz-theme') as HTMLSelectElement | null;
+  const pauseBtn = document.getElementById('hz-pause-btn') as HTMLButtonElement | null;
+  const fsBtn = document.getElementById('hz-fullscreen-btn') as HTMLButtonElement | null;
+  const resetBtn = document.getElementById('hz-reset-btn') as HTMLButtonElement | null;
+
+  const stageEl = document.getElementById('hz-stage');
+  const fsExitBtn = document.getElementById('hz-fs-exit') as HTMLButtonElement | null;
+  const motionCanvas = document.getElementById('hz-motion-canvas') as HTMLCanvasElement | null;
+  const graphCanvas = document.getElementById('hz-graph-canvas') as HTMLCanvasElement | null;
+
+  const HISTORY_LIMIT = 120;
+  const WARMUP_FRAMES = 18;
+
+  let isPaused = false;
+  let lastTimestamp: number | null = null;
+  let elapsedSec = 0;
+  let frameCounter = 0;
+  let validFrames = 0;
+  let jankCount = 0;
+  let lastUiUpdate = 0;
+  let estimatedHz = 60;
+
+  const frameDeltas: number[] = [];
+
+  const getSpeed = (): number => Number(speedSelect?.value ?? '480') || 480;
+  const getPattern = (): PatternMode => (patternSelect?.value ?? 'block') as PatternMode;
+  const getTheme = (): ThemePalette => THEMES[(themeSelect?.value ?? 'dark') as ThemeMode] ?? THEMES.dark;
+
+  const classifyHz = (hz: number): string => {
+    if (hz >= 220) return 'Ultra Gaming (240+ Hz)';
+    if (hz >= 155) return 'Gaming Tinggi (165 Hz)';
+    if (hz >= 135) return 'Gaming (144 Hz)';
+    if (hz >= 110) return 'High Refresh Rate (120 Hz)';
+    if (hz >= 82) return 'Smooth (90 Hz)';
+    if (hz >= 55) return 'Standar (60 Hz)';
+    return 'Di bawah 60 Hz (Hemat daya / beban berat)';
+  };
+
+  const snapCommonHz = (rawHz: number): number => {
+    const common = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 180, 240, 360];
+    for (const target of common) {
+      if (Math.abs(rawHz - target) <= target * 0.03) return target;
+    }
+    return Math.round(rawHz * 10) / 10;
+  };
+
+  const median = (values: number[]): number => {
+    if (values.length === 0) return 16.67;
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+  };
+
+  const syncCanvasSize = (canvas: HTMLCanvasElement | null) => {
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.max(1, Math.round(rect.width * dpr));
+    const targetH = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    const ctx = canvas.getContext('2d');
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, width: rect.width, height: rect.height };
+  };
+
+  const drawObjectPattern = (
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    centerY: number,
+    laneH: number,
+    pattern: PatternMode,
+    palette: ThemePalette
+  ) => {
+    const boxH = Math.min(44, Math.max(26, laneH * 0.56));
+    const top = centerY - boxH / 2;
+
+    if (pattern === 'bars') {
+      const barW = 6;
+      const gap = 8;
+      const count = 5;
+      for (let i = 0; i < count; i++) {
+        ctx.fillStyle = i % 2 === 0 ? palette.objPrimary : palette.objSecondary;
+        ctx.fillRect(x + i * (barW + gap), top, barW, boxH);
+      }
+      return;
+    }
+
+    if (pattern === 'text') {
+      ctx.fillStyle = palette.objPrimary;
+      ctx.beginPath();
+      ctx.roundRect(x, top, 128, boxH, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('ZAYCOMCELL 120', x + 64, centerY);
+      return;
+    }
+
+    // Pola default: Blok kontras + penanda garis tengah
+    const boxW = 74;
+    ctx.fillStyle = palette.objPrimary;
+    ctx.beginPath();
+    ctx.roundRect(x, top, boxW, boxH, 6);
+    ctx.fill();
+
+    ctx.fillStyle = palette.objSecondary;
+    ctx.fillRect(x + boxW / 2 - 2, top + 4, 4, boxH - 8);
+
+    ctx.fillStyle = palette.objAccent;
+    ctx.fillRect(x + 8, top + 6, 6, boxH - 12);
+    ctx.fillRect(x + boxW - 14, top + 6, 6, boxH - 12);
+  };
+
+  const renderMotionCanvas = () => {
+    const sized = syncCanvasSize(motionCanvas);
+    if (!sized || !sized.ctx) return;
+    const { ctx, width, height } = sized;
+    const palette = getTheme();
+    const speed = getSpeed();
+    const pattern = getPattern();
+
+    const laneCount = 3;
+    const laneH = height / laneCount;
+    const objectW = pattern === 'text' ? 128 : pattern === 'bars' ? 62 : 74;
+    const travelSpan = width + objectW + 40;
+
+    // 3 jalur: 1x (native), 1/2x (setiap 2 frame), 1/4x (setiap 4 frame)
+    const step1 = frameCounter;
+    const step2 = Math.floor(frameCounter / 2) * 2;
+    const step4 = Math.floor(frameCounter / 4) * 4;
+    const avgSecPerFrame = frameDeltas.length > 0 ? median(frameDeltas) / 1000 : 1 / 60;
+
+    const lanes = [
+      {
+        title: `Penuh · ${Math.round(estimatedHz)} fps`,
+        timeSec: elapsedSec,
+        accent: true,
+      },
+      {
+        title: `½ Rate · ${Math.round(estimatedHz / 2)} fps`,
+        timeSec: isPaused ? elapsedSec : step2 * avgSecPerFrame,
+        accent: false,
+      },
+      {
+        title: `¼ Rate · ${Math.round(estimatedHz / 4)} fps`,
+        timeSec: isPaused ? elapsedSec : step4 * avgSecPerFrame,
+        accent: false,
+      },
+    ];
+
+    lanes.forEach((lane, idx) => {
+      const y0 = idx * laneH;
+      ctx.fillStyle = idx % 2 === 0 ? palette.bg : palette.laneAlt;
+      ctx.fillRect(0, y0, width, laneH);
+
+      if (idx > 0) {
+        ctx.strokeStyle = palette.divider;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, y0);
+        ctx.lineTo(width, y0);
+        ctx.stroke();
+      }
+
+      // Garis grid vertikal tipis sebagai patokan gerak
+      ctx.strokeStyle = palette.divider;
+      ctx.lineWidth = 1;
+      for (let gx = 80; gx < width; gx += 80) {
+        ctx.beginPath();
+        ctx.moveTo(gx, y0 + 6);
+        ctx.lineTo(gx, y0 + laneH - 6);
+        ctx.stroke();
+      }
+
+      const effectiveTime = idx === 0 ? lane.timeSec : step1 > 0 ? lane.timeSec : 0;
+      const rawPos = (effectiveTime * speed) % travelSpan;
+      const x = rawPos - objectW;
+
+      drawObjectPattern(ctx, x, y0 + laneH / 2, laneH, pattern, palette);
+
+      // Label jalur di pojok kiri atas jalur
+      ctx.font = '700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      const labelW = ctx.measureText(lane.title).width + 16;
+      ctx.fillStyle = palette.labelBg;
+      ctx.beginPath();
+      ctx.roundRect(10, y0 + 8, labelW, 22, 5);
+      ctx.fill();
+
+      ctx.fillStyle = lane.accent ? palette.objPrimary : palette.labelText;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lane.title, 18, y0 + 19);
+    });
+  };
+
+  const renderGraphCanvas = () => {
+    const sized = syncCanvasSize(graphCanvas);
+    if (!sized || !sized.ctx) return;
+    const { ctx, width, height } = sized;
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, width, height);
+
+    const med = median(frameDeltas);
+    const maxScaleMs = Math.max(35, med * 2.6);
+    const padLeft = 10;
+    const padRight = 10;
+    const padTop = 14;
+    const padBottom = 14;
+    const plotW = Math.max(10, width - padLeft - padRight);
+    const plotH = Math.max(10, height - padTop - padBottom);
+
+    // Garis target median
+    const targetY = padTop + plotH - Math.min(plotH, (med / maxScaleMs) * plotH);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padLeft, targetY);
+    ctx.lineTo(width - padRight, targetY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (frameDeltas.length === 0) return;
+
+    const slotW = plotW / HISTORY_LIMIT;
+    const barW = Math.max(1.5, slotW - 1.2);
+    const startOffset = HISTORY_LIMIT - frameDeltas.length;
+
+    frameDeltas.forEach((delta, i) => {
+      const isJank = delta > med * 1.65;
+      const ratio = Math.min(1, delta / maxScaleMs);
+      const barH = Math.max(2, ratio * plotH);
+      const x = padLeft + (startOffset + i) * slotW;
+      const y = padTop + plotH - barH;
+
+      ctx.fillStyle = isJank ? '#f59e0b' : '#22c55e';
+      ctx.fillRect(x, y, barW, barH);
+    });
+  };
+
+  const updateMetricsUi = () => {
+    if (frameDeltas.length < 6) return;
+
+    const med = median(frameDeltas);
+    const sum = frameDeltas.reduce((acc, v) => acc + v, 0);
+    const avg = sum / frameDeltas.length;
+    const min = Math.min(...frameDeltas);
+    const max = Math.max(...frameDeltas);
+    const rawHz = 1000 / med;
+    const displayHz = snapCommonHz(rawHz);
+    estimatedHz = displayHz;
+
+    const variance =
+      frameDeltas.reduce((acc, v) => acc + Math.abs(v - med), 0) / frameDeltas.length;
+
+    if (hzMainEl) hzMainEl.textContent = `${displayHz} Hz`;
+    if (hzTierEl) hzTierEl.textContent = classifyHz(displayHz);
+    if (frameTimeEl) frameTimeEl.textContent = `${avg.toFixed(2)} ms`;
+    if (frameTimeSubEl) frameTimeSubEl.textContent = `Median ${med.toFixed(2)} ms`;
+    if (jitterEl) jitterEl.textContent = `±${variance.toFixed(2)} ms`;
+    if (jitterSubEl) {
+      jitterSubEl.textContent = variance < 1.2 ? 'Sangat stabil' : variance < 3 ? 'Cukup stabil' : 'Fluktuatif';
+    }
+    if (jankEl) jankEl.textContent = String(jankCount);
+    if (jankBoxEl) jankBoxEl.classList.toggle('has-warn', jankCount > 0);
+    if (jankSubEl) {
+      jankSubEl.textContent =
+        jankCount === 0 ? 'Tidak ada frame tersendat' : `${jankCount} frame melambat terdeteksi`;
+    }
+    if (minMaxPillEl) {
+      minMaxPillEl.textContent = `Min ${min.toFixed(1)} · Maks ${max.toFixed(1)} ms`;
+    }
+  };
+
+  const loop = (now: number) => {
+    if (!isPaused && !document.hidden) {
+      if (lastTimestamp !== null) {
+        const delta = now - lastTimestamp;
+
+        // Abaikan jeda > 250ms (misal saat tab baru aktif kembali)
+        if (delta > 1 && delta < 250) {
+          elapsedSec += delta / 1000;
+          frameCounter++;
+
+          if (frameCounter > WARMUP_FRAMES) {
+            validFrames++;
+            if (frameDeltas.length >= 15) {
+              const med = median(frameDeltas);
+              if (delta > med * 1.65) {
+                jankCount++;
+              }
+            }
+            frameDeltas.push(delta);
+            if (frameDeltas.length > HISTORY_LIMIT) {
+              frameDeltas.shift();
+            }
+          }
+        }
+      }
+      lastTimestamp = now;
+
+      renderMotionCanvas();
+
+      if (now - lastUiUpdate >= 250) {
+        lastUiUpdate = now;
+        updateMetricsUi();
+        renderGraphCanvas();
+      }
+    } else {
+      lastTimestamp = null;
+    }
+
+    window.requestAnimationFrame(loop);
+  };
+
+  // Kontrol UI
+  pauseBtn?.addEventListener('click', () => {
+    isPaused = !isPaused;
+    lastTimestamp = null;
+    pauseBtn.textContent = isPaused ? 'Lanjut Gerak' : 'Jeda Gerak';
+    if (liveBadgeEl) liveBadgeEl.textContent = isPaused ? 'Dijeda' : 'Live rAF';
+    renderMotionCanvas();
+    renderGraphCanvas();
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    frameDeltas.length = 0;
+    frameCounter = 0;
+    validFrames = 0;
+    jankCount = 0;
+    lastTimestamp = null;
+    lastUiUpdate = 0;
+
+    if (hzMainEl) hzMainEl.textContent = 'Mengukur…';
+    if (hzTierEl) hzTierEl.textContent = 'Menunggu stabilisasi frame';
+    if (frameTimeEl) frameTimeEl.textContent = '— ms';
+    if (jitterEl) jitterEl.textContent = '— ms';
+    if (jankEl) jankEl.textContent = '0';
+    if (jankBoxEl) jankBoxEl.classList.remove('has-warn');
+    if (minMaxPillEl) minMaxPillEl.textContent = 'Min — · Maks — ms';
+
+    renderGraphCanvas();
+    resetBtn.blur();
+  });
+
+  fsBtn?.addEventListener('click', () => {
+    if (!stageEl) return;
+    if (document.fullscreenElement === stageEl) {
+      document.exitFullscreen?.().catch(() => {});
+    } else if (typeof stageEl.requestFullscreen === 'function') {
+      stageEl.requestFullscreen().catch(() => {});
+    }
+  });
+
+  fsExitBtn?.addEventListener('click', () => {
+    document.exitFullscreen?.().catch(() => {});
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    const isFs = document.fullscreenElement === stageEl;
+    if (fsExitBtn) fsExitBtn.hidden = !isFs;
+    renderMotionCanvas();
+  });
+
+  [speedSelect, patternSelect, themeSelect].forEach((el) => {
+    el?.addEventListener('change', () => {
+      renderMotionCanvas();
+    });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    lastTimestamp = null;
+  });
+
+  window.addEventListener('resize', () => {
+    renderMotionCanvas();
+    renderGraphCanvas();
+  });
+
+  renderMotionCanvas();
+  renderGraphCanvas();
+  window.requestAnimationFrame(loop);
+</script>

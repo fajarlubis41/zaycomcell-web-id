@@ -18,7 +18,7 @@ const totalCodes = BRAND_TOOLS.reduce(
 
 <Layout
   title="Mini-Tool, Tes Perangkat & Cheat Sheet Teknisi — Zaycomcell Hub"
-  description="Alat tes layar & dead pixel, tes keyboard online, tes speaker & mikrofon, tes kamera & webcam, tes mouse & double-click, generator QR code lokal, contekan tombol boot Android, kode dialer, dan checklist instal ulang Windows."
+  description="Alat tes layar & dead pixel, tes keyboard online, tes speaker & mikrofon, tes kamera & webcam, tes mouse & double-click, generator QR code lokal, tes refresh rate Hz, contekan tombol boot Android, kode dialer, dan checklist instal ulang Windows."
 >
   <section class="page-head">
     <div class="container">
@@ -31,7 +31,7 @@ const totalCodes = BRAND_TOOLS.reduce(
       </p>
 
       <div class="summary-chips" aria-label="Ringkasan utilitas">
-        <span class="badge badge-accent">6 alat uji browser</span>
+        <span class="badge badge-accent">7 alat uji browser</span>
         <span class="badge">{BRAND_TOOLS.length} merek HP</span>
         <span class="badge badge-accent">{totalCodes} kode dialer</span>
         <span class="badge badge-success">{totalChecklistItems} poin checklist</span>
@@ -202,6 +202,31 @@ const totalCodes = BRAND_TOOLS.reduce(
           <div class="card-footer">
             <a class="btn btn-dark btn-sm" href="/qr-code/">
               Buka Generator QR →
+            </a>
+          </div>
+        </article>
+
+        <article class="card card-interactive interactive-card interactive-card-sky">
+          <div class="interactive-card-head">
+            <span class="badge badge-accent">Layar &amp; Panel</span>
+            <span class="subtle">Real-Time Hz</span>
+          </div>
+
+          <h3>Tes Refresh Rate (Hz) &amp; Frame Jank</h3>
+          <p class="muted">
+            Ukur refresh rate aktual layar (60/90/120/144+ Hz), pantau grafik kestabilan
+            <em>frame time</em>, serta bandingkan gerak halus dan <em>ghosting</em> panel.
+          </p>
+
+          <div class="interactive-meta-tags">
+            <span class="meta-tag">60 – 240+ Hz</span>
+            <span class="meta-tag">Grafik Frame Jank</span>
+            <span class="meta-tag">Cek Ghosting</span>
+          </div>
+
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="/tes-hz/">
+              Buka Tes Hz →
             </a>
           </div>
         </article>
@@ -544,6 +569,10 @@ const totalCodes = BRAND_TOOLS.reduce(
       grid-column: span 2;
     }
 
+    .interactive-grid > :last-child:nth-child(3n + 1) {
+      grid-column: 1 / -1;
+    }
+
     .interactive-grid > :nth-last-child(2):nth-child(3n + 1),
     .interactive-grid > :last-child:nth-child(3n + 2) {
       grid-column: span 3;
@@ -578,6 +607,10 @@ const totalCodes = BRAND_TOOLS.reduce(
 
   .interactive-card-teal {
     border-top-color: #0d9488;
+  }
+
+  .interactive-card-sky {
+    border-top-color: #0284c7;
   }
 
   .interactive-card h3 {

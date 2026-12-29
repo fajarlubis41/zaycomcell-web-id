@@ -18,7 +18,7 @@ const totalCodes = BRAND_TOOLS.reduce(
 
 <Layout
   title="Mini-Tool, Tes Perangkat & Cheat Sheet Teknisi — Zaycomcell Hub"
-  description="Alat tes layar & dead pixel, tes keyboard online, tes speaker & mikrofon, tes kamera & webcam, tes mouse & double-click, generator QR code lokal, tes refresh rate Hz, konversi & kompres gambar lokal, contekan tombol boot Android, kode dialer, dan checklist instal ulang Windows."
+  description="Alat tes layar & dead pixel, tes keyboard online, tes speaker & mikrofon, tes kamera & webcam, tes mouse & double-click, generator QR code lokal, tes refresh rate Hz, konversi & kompres gambar lokal, validator IMEI (Luhn), contekan tombol boot Android, kode dialer, dan checklist instal ulang Windows."
 >
   <section class="page-head">
     <div class="container">
@@ -31,7 +31,7 @@ const totalCodes = BRAND_TOOLS.reduce(
       </p>
 
       <div class="summary-chips" aria-label="Ringkasan utilitas">
-        <span class="badge badge-accent">8 alat uji browser</span>
+        <span class="badge badge-accent">9 alat uji browser</span>
         <span class="badge">{BRAND_TOOLS.length} merek HP</span>
         <span class="badge badge-accent">{totalCodes} kode dialer</span>
         <span class="badge badge-success">{totalChecklistItems} poin checklist</span>
@@ -252,6 +252,32 @@ const totalCodes = BRAND_TOOLS.reduce(
           <div class="card-footer">
             <a class="btn btn-dark btn-sm" href="/konversi-gambar/">
               Buka Konverter →
+            </a>
+          </div>
+        </article>
+
+        <article class="card card-interactive interactive-card interactive-card-rose">
+          <div class="interactive-card-head">
+            <span class="badge badge-warn">Teknisi HP</span>
+            <span class="subtle">100% Offline</span>
+          </div>
+
+          <h3>Validator IMEI &amp; Kalkulator Luhn</h3>
+          <p class="muted">
+            Validasi digit ke-15 IMEI dengan rumus Luhn (<em>mod 10</em>), hitung <em>check
+            digit</em> dari 14 digit awal, urai struktur 16 digit IMEISV, serta cek massal hingga
+            50 baris.
+          </p>
+
+          <div class="interactive-meta-tags">
+            <span class="meta-tag">Rumus Luhn</span>
+            <span class="meta-tag">TAC / SNR / IMEISV</span>
+            <span class="meta-tag">Cek Massal 50 Baris</span>
+          </div>
+
+          <div class="card-footer">
+            <a class="btn btn-primary btn-sm" href="/cek-imei/">
+              Buka Validator IMEI →
             </a>
           </div>
         </article>
@@ -640,6 +666,10 @@ const totalCodes = BRAND_TOOLS.reduce(
 
   .interactive-card-violet {
     border-top-color: #7c3aed;
+  }
+
+  .interactive-card-rose {
+    border-top-color: #e11d48;
   }
 
   .interactive-card h3 {

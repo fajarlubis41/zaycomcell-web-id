@@ -1,0 +1,1941 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Validator IMEI & Kalkulator Luhn (14, 15 & 16 Digit IMEISV) — Zaycomcell Hub"
+  description="Alat cek validasi IMEI 15 digit dengan rumus Luhn (mod 10), kalkulator check digit dari 14 digit, pembaca struktur 16 digit IMEISV, dan cek massal hingga 50 baris secara 100% lokal di browser."
+>
+  <section class="page-head">
+    <div class="container">
+      <span class="badge badge-accent">Alat Interaktif Browser · 100% Lokal</span>
+      <h1>Validator IMEI &amp; Kalkulator Luhn</h1>
+      <p class="section-lead">
+        Periksa keabsahan angka ke-15 IMEI menggunakan rumus Luhn (<em>mod 10</em>), hitung
+        <em>check digit</em> dari 14 digit awal, atau urai struktur 16 digit IMEISV langsung di
+        browser. Murni perhitungan offline tanpa mengirim nomor perangkat ke server mana pun.
+      </p>
+
+      <div class="head-actions">
+        <a class="btn btn-outline btn-sm" href="/tools/">← Kembali ke Cheat Sheet</a>
+        <a class="btn btn-outline btn-sm" href="/qr-code/">Generator QR →</a>
+        <a class="btn btn-outline btn-sm" href="/tes-layar/">Tes Layar →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Area Utama Validator -->
+  <section class="section section-tight">
+    <div class="container">
+      <!-- Strip Status Aktif -->
+      <div class="spec-strip" aria-live="polite" aria-label="Ringkasan status validasi IMEI">
+        <div class="spec-item">
+          <span class="spec-item-label">Status</span>
+          <strong id="imei-stat-status" class="spec-item-value">Menunggu input</strong>
+        </div>
+        <div class="spec-item">
+          <span class="spec-item-label">Format Terdeteksi</span>
+          <strong id="imei-stat-format" class="spec-item-value">—</strong>
+        </div>
+        <div class="spec-item">
+          <span class="spec-item-label">Check Digit (Ke-15)</span>
+          <strong id="imei-stat-cd" class="spec-item-value">—</strong>
+        </div>
+        <div class="spec-item">
+          <span class="spec-item-label">Jumlah Luhn (14 Digit)</span>
+          <strong id="imei-stat-sum" class="spec-item-value">—</strong>
+        </div>
+      </div>
+
+      <!-- Pilihan Mode -->
+      <div class="filter-bar mode-bar" role="group" aria-label="Pilih mode pemeriksaan">
+        <button
+          type="button"
+          class="filter-pill is-active"
+          data-imei-mode="single"
+          aria-pressed="true"
+        >
+          Cek Satuan &amp; Langkah Luhn
+        </button>
+        <button
+          type="button"
+          class="filter-pill"
+          data-imei-mode="batch"
+          aria-pressed="false"
+        >
+          Cek Massal (Dual-SIM / Stok)
+        </button>
+      </div>
+
+      <!-- Panel: Cek Satuan -->
+      <div id="panel-single" class="mode-panel">
+        <div class="grid single-grid">
+          <!-- Kolom Input -->
+          <div class="card input-card">
+            <div class="field-group">
+              <label class="form-label" for="imei-input">
+                Masukkan IMEI (14 atau 15 digit) / IMEISV (16 digit)
+              </label>
+              <div class="input-action-row">
+                <input
+                  id="imei-input"
+                  type="text"
+                  inputmode="numeric"
+                  class="form-control imei-main-input"
+                  placeholder="Contoh: 490154203237518"
+                  autocomplete="off"
+                  spellcheck="false"
+                  value="490154203237518"
+                />
+                <button id="btn-clear-single" type="button" class="btn btn-outline btn-sm">
+                  Bersihkan
+                </button>
+              </div>
+              <span class="subtle field-hint">
+                Spasi dan tanda hubung (<code>-</code>) otomatis dibersihkan. Ketik
+                <code>*#06#</code> di menu telepon HP untuk melihat nomor IMEI.
+              </span>
+            </div>
+
+            <div class="sample-row">
+              <span class="sample-label">Contoh uji:</span>
+              <button type="button" class="sample-btn" data-sample="490154203237518">
+                Valid (15)
+              </button>
+              <button type="button" class="sample-btn" data-sample="490154203237517">
+                Salah (15)
+              </button>
+              <button type="button" class="sample-btn" data-sample="35693803564380">
+                Hitung CD (14)
+              </button>
+              <button type="button" class="sample-btn" data-sample="4901542032375101">
+                IMEISV (16)
+              </button>
+            </div>
+
+            <div id="imei-input-alert" class="inline-alert is-warn" role="alert" hidden></div>
+
+            <!-- Kartu Verdict Utama -->
+            <div id="imei-verdict-box" class="verdict-box" hidden>
+              <div class="verdict-head">
+                <span id="verdict-badge" class="badge">—</span>
+                <span id="verdict-digits-pill" class="mono-pill">—</span>
+              </div>
+              <p id="verdict-title" class="verdict-title">—</p>
+              <p id="verdict-desc" class="verdict-desc"></p>
+
+              <div id="verdict-suggested-wrap" class="suggested-wrap" hidden>
+                <span id="verdict-suggested-label" class="suggested-label">IMEI Lengkap:</span>
+                <code id="verdict-suggested-code" class="suggested-code">—</code>
+                <button id="btn-apply-suggested" type="button" class="btn btn-outline btn-sm" hidden>
+                  Pakai Angka Ini
+                </button>
+              </div>
+            </div>
+
+            <div class="export-actions">
+              <button id="btn-copy-digits" type="button" class="btn btn-primary btn-sm">
+                Salin Angka Bersih
+              </button>
+              <button id="btn-copy-summary" type="button" class="btn btn-outline btn-sm">
+                Salin Ringkasan
+              </button>
+            </div>
+            <div id="single-feedback" class="subtle feedback-line" aria-live="polite"></div>
+          </div>
+
+          <!-- Kolom Struktur Blok Digit -->
+          <div class="card structure-card">
+            <div class="card-head-row">
+              <h2>Pecahan Struktur Nomor</h2>
+              <span id="struct-standard-tag" class="subtle">3GPP TS 23.003</span>
+            </div>
+
+            <div id="struct-empty" class="empty-state" hidden>
+              <p>Masukkan 14, 15, atau 16 digit angka untuk melihat pecahan blok TAC, SNR, dan Check Digit / SVN.</p>
+            </div>
+
+            <div id="struct-content" class="struct-content">
+              <div class="segment-grid">
+                <div class="segment-box segment-tac">
+                  <span class="seg-tag">Digit 1–8 · TAC</span>
+                  <strong id="seg-tac-val" class="seg-val">—</strong>
+                  <span class="seg-desc">Type Allocation Code (identifikasi alokasi model)</span>
+                </div>
+
+                <div class="segment-box segment-snr">
+                  <span class="seg-tag">Digit 9–14 · SNR</span>
+                  <strong id="seg-snr-val" class="seg-val">—</strong>
+                  <span class="seg-desc">Serial Number (nomor urut unit dalam TAC)</span>
+                </div>
+
+                <div id="seg-tail-box" class="segment-box segment-cd">
+                  <span id="seg-tail-tag" class="seg-tag">Digit 15 · CD</span>
+                  <strong id="seg-tail-val" class="seg-val">—</strong>
+                  <span id="seg-tail-desc" class="seg-desc">Check Digit (validasi salah ketik Luhn)</span>
+                </div>
+              </div>
+
+              <!-- Info RBI -->
+              <div class="rbi-box">
+                <div class="rbi-head">
+                  <span class="rbi-label">2 Digit Awal TAC (RBI)</span>
+                  <code id="rbi-code" class="rbi-code">—</code>
+                </div>
+                <p id="rbi-desc" class="rbi-desc">—</p>
+                <span class="subtle rbi-note">
+                  RBI menunjukkan lembaga pelaporan/alokasi GSMA, bukan negara tempat perangkat
+                  diproduksi atau dijual.
+                </span>
+              </div>
+
+              <div id="struct-special-note" class="inline-alert is-info" role="note" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Langkah Hitung Luhn -->
+        <div id="luhn-steps-card" class="card steps-card">
+          <div class="steps-head">
+            <div>
+              <h2>Rincian Perhitungan Luhn (Mod 10)</h2>
+              <span class="subtle">
+                Setiap digit di posisi genap (urutan ke-2, 4, 6, … dari kiri) dikalikan 2. Bila
+                hasilnya lebih dari 9, kurangi 9 (sama dengan menjumlahkan kedua angkanya).
+              </span>
+            </div>
+            <span id="steps-formula-badge" class="mono-pill">—</span>
+          </div>
+
+          <div class="table-scroll">
+            <table class="luhn-table" aria-label="Tabel langkah perhitungan Luhn 14 digit">
+              <thead>
+                <tr>
+                  <th scope="col">Langkah</th>
+                  <th scope="col">1</th>
+                  <th scope="col">2</th>
+                  <th scope="col">3</th>
+                  <th scope="col">4</th>
+                  <th scope="col">5</th>
+                  <th scope="col">6</th>
+                  <th scope="col">7</th>
+                  <th scope="col">8</th>
+                  <th scope="col">9</th>
+                  <th scope="col">10</th>
+                  <th scope="col">11</th>
+                  <th scope="col">12</th>
+                  <th scope="col">13</th>
+                  <th scope="col">14</th>
+                </tr>
+              </thead>
+              <tbody id="luhn-table-body"></tbody>
+            </table>
+          </div>
+
+          <div id="luhn-math-summary" class="math-summary-bar"></div>
+        </div>
+
+        <div id="imeisv-info-card" class="card steps-card" hidden>
+          <div class="steps-head">
+            <div>
+              <h2>Format IMEISV (16 Digit) — Tanpa Check Digit Luhn</h2>
+              <span class="subtle">
+                Pada format 16 digit (<em>IMEI Software Version</em>), digit ke-15 diganti oleh
+                2 digit <strong>SVN (Software Version Number)</strong> sehingga tidak memiliki
+                <em>check digit</em> Luhn untuk dihitung.
+              </span>
+            </div>
+            <span class="badge badge-accent">8 TAC + 6 SNR + 2 SVN</span>
+          </div>
+          <div class="math-summary-bar">
+            Untuk memeriksa validasi Luhn, masukkan 15 digit IMEI (biasanya tampil terpisah di
+            menu <code>*#06#</code> atau di kotak kemasan perangkat).
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Cek Massal -->
+      <div id="panel-batch" class="mode-panel" hidden>
+        <div class="card batch-input-card">
+          <div class="field-group">
+            <label class="form-label" for="batch-input">
+              Daftar IMEI (1 baris = 1 nomor, maks. 50 baris)
+            </label>
+            <textarea
+              id="batch-input"
+              class="form-control batch-textarea"
+              rows="6"
+              placeholder="Tempel daftar IMEI di sini, contoh:&#10;IMEI 1: 490154203237518&#10;IMEI 2: 356938035643809&#10;490154203237517"
+            ></textarea>
+            <span class="subtle field-hint">
+              Bisa diberi label sebelum tanda titik dua (<code>:</code>) atau garis vertikal
+              (<code>|</code>), misalnya saat mengecek stok HP bekas atau dua slot Dual-SIM.
+            </span>
+          </div>
+
+          <div class="batch-toolbar">
+            <button id="btn-batch-check" type="button" class="btn btn-primary btn-sm">
+              Periksa Semua
+            </button>
+            <button id="btn-batch-sample" type="button" class="btn btn-outline btn-sm">
+              Isi Contoh
+            </button>
+            <button id="btn-batch-copy" type="button" class="btn btn-outline btn-sm" disabled>
+              Salin Laporan
+            </button>
+            <button id="btn-batch-csv" type="button" class="btn btn-dark btn-sm" disabled>
+              Unduh CSV
+            </button>
+            <button id="btn-batch-clear" type="button" class="btn btn-outline btn-sm">
+              Bersihkan
+            </button>
+          </div>
+
+          <div id="batch-feedback" class="subtle feedback-line" aria-live="polite"></div>
+        </div>
+
+        <div id="batch-summary-strip" class="spec-strip batch-stats" hidden>
+          <div class="spec-item">
+            <span class="spec-item-label">Total Baris</span>
+            <strong id="batch-stat-total" class="spec-item-value">0</strong>
+          </div>
+          <div class="spec-item">
+            <span class="spec-item-label">Valid (15 Digit)</span>
+            <strong id="batch-stat-valid" class="spec-item-value is-ok">0</strong>
+          </div>
+          <div class="spec-item">
+            <span class="spec-item-label">Tidak Valid</span>
+            <strong id="batch-stat-invalid" class="spec-item-value is-warn">0</strong>
+          </div>
+          <div class="spec-item">
+            <span class="spec-item-label">14 Digit / IMEISV / Salah</span>
+            <strong id="batch-stat-other" class="spec-item-value">0</strong>
+          </div>
+        </div>
+
+        <div id="batch-results-card" class="card steps-card" hidden>
+          <div class="table-scroll">
+            <table class="batch-table" aria-label="Hasil pemeriksaan massal IMEI">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Label / Input</th>
+                  <th scope="col">Format</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">TAC / SNR</th>
+                  <th scope="col">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="batch-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Panduan Praktis -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Panduan &amp; Batasan Validator IMEI</h2>
+        <p class="section-lead">
+          Hal yang perlu diketahui sebelum menjadikan hasil cek Luhn sebagai acuan saat jual beli
+          atau servis HP.
+        </p>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card guide-card">
+          <h3>Cara Mengecek IMEI di HP</h3>
+          <p class="muted">
+            Tekan <code>*#06#</code> di aplikasi telepon untuk menampilkan IMEI (ponsel Dual-SIM
+            biasanya menampilkan dua nomor). Cocokkan juga dengan menu
+            <strong>Pengaturan → Tentang Ponsel</strong>, stiker kotak kemasan, serta baki kartu
+            SIM jika tersedia.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>Batas Pengecekan Offline</h3>
+          <p class="muted">
+            Rumus Luhn hanya memastikan tidak ada <strong>salah ketik digit</strong>. Alat ini
+            tidak memeriksa status blokir/<em>blacklist</em>, masa garansi, nama merek/model dari
+            database GSMA berbayar, maupun status pendaftaran IMEI resmi di portal pemerintah
+            (Kemenperin / Bea Cukai) atau operator.
+          </p>
+        </article>
+
+        <article class="card guide-card">
+          <h3>IMEI (15 Digit) vs IMEISV (16 Digit)</h3>
+          <p class="muted">
+            IMEI standar terdiri dari <strong>8 digit TAC + 6 digit Serial Number + 1 digit Check
+            Digit</strong>. Versi <strong>IMEISV</strong> (16 digit) mengganti <em>check
+            digit</em> dengan 2 digit <em>Software Version Number</em> (SVN) penanda versi
+            perangkat lunak.
+          </p>
+        </article>
+
+        <article class="card guide-card help-card">
+          <h3>Hati-Hati Menyimpan IMEI di Excel / Spreadsheet</h3>
+          <p class="muted">
+            Format angka biasa di Excel atau Google Sheets dapat menghapus angka <code>0</code> di
+            depan atau membulatkan digit ke-15 karena batas presisi bilangan. Selalu atur kolom
+            IMEI sebagai <strong>Teks Biasa</strong> (atau awali tanda petik satu
+            <code>'</code>) sebelum menempel data.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-head {
+    padding-block: 2.35rem 1.85rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-head h1 {
+    margin-top: 0.7rem;
+  }
+
+  .head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1.15rem;
+  }
+
+  .section-tight {
+    padding-block: 1.9rem 2.75rem;
+  }
+
+  .section-alt {
+    background: var(--color-surface);
+    border-block: 1px solid var(--color-border);
+  }
+
+  /* Strip Info */
+  .spec-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.05rem;
+  }
+
+  @media (min-width: 768px) {
+    .spec-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .spec-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .spec-item-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-subtle);
+  }
+
+  .spec-item-value {
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
+    color: var(--color-text);
+  }
+
+  .spec-item-value.is-ok {
+    color: var(--color-wa-hover);
+  }
+
+  .spec-item-value.is-warn {
+    color: var(--color-warn-text);
+  }
+
+  .spec-item-value.is-bad {
+    color: #b91c1c;
+  }
+
+  .mode-bar {
+    margin-bottom: 1.05rem;
+  }
+
+  .mode-panel[hidden] {
+    display: none;
+  }
+
+  /* Grid Single */
+  .single-grid {
+    grid-template-columns: 1fr;
+    align-items: start;
+    margin-bottom: 1.15rem;
+  }
+
+  @media (min-width: 960px) {
+    .single-grid {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+  }
+
+  .input-card,
+  .structure-card,
+  .batch-input-card {
+    padding: 1.3rem;
+    gap: 0.95rem;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .field-group .form-label {
+    margin-bottom: 0;
+  }
+
+  .input-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .imei-main-input {
+    flex: 1 1 210px;
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .field-hint {
+    font-size: 0.79rem;
+    line-height: 1.42;
+  }
+
+  .sample-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .sample-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-text-subtle);
+    margin-right: 0.15rem;
+  }
+
+  .sample-btn {
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface-alt);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 0.77rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--transition), background-color var(--transition);
+  }
+
+  .sample-btn:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+
+  /* Alert */
+  .inline-alert {
+    padding: 0.72rem 0.88rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    line-height: 1.45;
+  }
+
+  .inline-alert[hidden] {
+    display: none;
+  }
+
+  .inline-alert.is-warn {
+    background: var(--color-warn-soft);
+    border: 1px solid #fde68a;
+    color: var(--color-warn-text);
+  }
+
+  .inline-alert.is-info {
+    background: var(--color-primary-soft);
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+  }
+
+  /* Verdict Box */
+  .verdict-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.95rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
+  }
+
+  .verdict-box[hidden] {
+    display: none;
+  }
+
+  .verdict-box.is-valid {
+    background: var(--color-wa-soft);
+    border-color: #86efac;
+  }
+
+  .verdict-box.is-invalid {
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  .verdict-box.is-info {
+    background: var(--color-primary-soft);
+    border-color: #bfdbfe;
+  }
+
+  .verdict-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .verdict-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .verdict-desc {
+    margin: 0;
+    font-size: 0.87rem;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  .suggested-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--color-border-strong);
+  }
+
+  .suggested-wrap[hidden] {
+    display: none;
+  }
+
+  .suggested-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-text-subtle);
+  }
+
+  .suggested-code {
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .mono-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.6rem;
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: 0.77rem;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+
+  .export-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .export-actions .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .feedback-line {
+    min-height: 1.2em;
+    font-size: 0.82rem;
+    text-align: center;
+  }
+
+  .feedback-line.is-ok {
+    color: var(--color-wa-hover);
+    font-weight: 600;
+  }
+
+  /* Struktur Blok */
+  .card-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .card-head-row h2 {
+    margin: 0;
+    font-size: 1.12rem;
+  }
+
+  .empty-state {
+    padding: 1.2rem;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--color-border-strong);
+    background: var(--color-surface-alt);
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+
+  .empty-state[hidden] {
+    display: none;
+  }
+
+  .empty-state p {
+    margin: 0;
+  }
+
+  .struct-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .struct-content[hidden] {
+    display: none;
+  }
+
+  .segment-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  @media (min-width: 560px) {
+    .segment-grid {
+      grid-template-columns: 1.2fr 1fr 0.85fr;
+    }
+  }
+
+  .segment-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.8rem 0.9rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    border-top-width: 3px;
+    background: var(--color-bg);
+  }
+
+  .segment-tac {
+    border-top-color: var(--color-primary);
+  }
+
+  .segment-snr {
+    border-top-color: #0d9488;
+  }
+
+  .segment-cd {
+    border-top-color: #7c3aed;
+  }
+
+  .segment-cd.is-valid {
+    border-top-color: var(--color-wa);
+  }
+
+  .segment-cd.is-invalid {
+    border-top-color: #dc2626;
+  }
+
+  .seg-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-subtle);
+  }
+
+  .seg-val {
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    letter-spacing: 0.05em;
+    color: var(--color-text);
+  }
+
+  .seg-desc {
+    font-size: 0.76rem;
+    line-height: 1.38;
+    color: var(--color-text-muted);
+  }
+
+  .rbi-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.85rem 0.95rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+  }
+
+  .rbi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .rbi-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-subtle);
+  }
+
+  .rbi-code {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 700;
+    padding: 0.14rem 0.5rem;
+    border-radius: 5px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
+
+  .rbi-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .rbi-note {
+    font-size: 0.76rem;
+    line-height: 1.38;
+  }
+
+  /* Tabel Luhn & Batch */
+  .steps-card {
+    padding: 1.25rem;
+    gap: 0.9rem;
+  }
+
+  .steps-card[hidden] {
+    display: none;
+  }
+
+  .steps-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .steps-head h2 {
+    margin: 0 0 0.2rem;
+    font-size: 1.1rem;
+  }
+
+  .steps-head span.subtle {
+    font-size: 0.84rem;
+    display: block;
+    max-width: 72ch;
+  }
+
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .luhn-table,
+  .batch-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+
+  .luhn-table {
+    min-width: 680px;
+    text-align: center;
+    font-family: var(--font-mono);
+  }
+
+  .luhn-table th,
+  .luhn-table td {
+    padding: 0.48rem 0.4rem;
+    border-bottom: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+  }
+
+  .luhn-table th:first-child,
+  .luhn-table td:first-child {
+    text-align: left;
+    padding-left: 0.7rem;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    color: var(--color-text-subtle);
+    white-space: nowrap;
+    background: var(--color-surface-alt);
+    position: sticky;
+    left: 0;
+  }
+
+  .luhn-table thead th {
+    background: var(--color-surface-alt);
+    font-size: 0.76rem;
+    color: var(--color-text-subtle);
+  }
+
+  .luhn-table td.is-doubled {
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 700;
+  }
+
+  .luhn-table td.is-reduced {
+    color: #b45309;
+    font-weight: 700;
+  }
+
+  .luhn-table tbody tr:last-child td {
+    border-bottom: 0;
+    font-weight: 700;
+    background: #f8fafc;
+  }
+
+  .math-summary-bar {
+    padding: 0.78rem 0.95rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: var(--color-text);
+  }
+
+  /* Batch Mode */
+  .batch-textarea {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    resize: vertical;
+    min-height: 140px;
+  }
+
+  .batch-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .batch-toolbar .btn[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .batch-stats {
+    margin-top: 1.05rem;
+  }
+
+  .batch-table {
+    min-width: 680px;
+    text-align: left;
+  }
+
+  .batch-table th,
+  .batch-table td {
+    padding: 0.62rem 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+  }
+
+  .batch-table thead th {
+    background: var(--color-surface-alt);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-subtle);
+  }
+
+  .batch-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .batch-mono {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--color-text);
+  }
+
+  .batch-label-sub {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--color-text-subtle);
+  }
+
+  /* Panduan */
+  .guide-card {
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .guide-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+  }
+
+  .guide-card p {
+    margin: 0;
+    font-size: 0.93rem;
+  }
+
+  .help-card {
+    background: linear-gradient(135deg, #ffffff 0%, var(--color-primary-soft) 100%);
+    border-color: #bfdbfe;
+  }
+</style>
+
+<script>
+  type ToolMode = 'single' | 'batch';
+  type BatchStatusKind = 'valid' | 'invalid' | 'calc14' | 'imeisv' | 'error';
+
+  interface LuhnStep {
+    pos: number;
+    digit: number;
+    doubled: boolean;
+    rawProduct: number;
+    finalVal: number;
+    reduced: boolean;
+  }
+
+  interface LuhnAnalysis {
+    digits14: string;
+    steps: LuhnStep[];
+    sum14: number;
+    remainder14: number;
+    expectedCd: number;
+  }
+
+  interface BatchRow {
+    index: number;
+    label: string;
+    digits: string;
+    format: string;
+    statusKind: BatchStatusKind;
+    statusText: string;
+    tacSnr: string;
+    note: string;
+  }
+
+  const MAX_BATCH_LINES = 50;
+
+  // Daftar kode Reporting Body Identifier (RBI) umum berdasarkan GSMA PRD TS.06
+  const lookupRbi = (prefix: string): string => {
+    if (prefix === '00') {
+      return 'Blok Test IMEI (pengujian — negara dengan kode telepon 2 digit).';
+    }
+    const num = Number(prefix);
+    if (num >= 2 && num <= 9) {
+      return 'Blok Test IMEI (pengujian — negara dengan kode telepon 3 digit).';
+    }
+    const known: Record<string, string> = {
+      '01': 'CTIA / PTCRB (Amerika Serikat).',
+      '35': 'TÜV SÜD / BABT (Inggris — paling banyak dipakai produsen global).',
+      '86': 'TAF — Telecommunication Terminal Testing & Approval Forum (Tiongkok).',
+      '98': 'Cadangan (Reserved) — beberapa blok lama sempat dialokasikan.',
+      '99': 'Global Hexadecimal Administrator / GHA (perangkat multi-RAT 3GPP2/3GPP).',
+    };
+    return known[prefix] ?? 'Tidak termasuk daftar ringkas RBI umum (umumnya kode badan pelaporan regional/khusus).';
+  };
+
+  // Perhitungan inti Luhn untuk 14 digit awal IMEI
+  const analyzeLuhn14 = (digits14: string): LuhnAnalysis => {
+    const steps: LuhnStep[] = [];
+    let sum14 = 0;
+
+    for (let i = 0; i < 14; i++) {
+      const digit = Number(digits14[i]);
+      const doubled = i % 2 === 1;
+      const rawProduct = doubled ? digit * 2 : digit;
+      const reduced = rawProduct > 9;
+      const finalVal = reduced ? rawProduct - 9 : rawProduct;
+      sum14 += finalVal;
+      steps.push({
+        pos: i + 1,
+        digit,
+        doubled,
+        rawProduct,
+        finalVal,
+        reduced,
+      });
+    }
+
+    const remainder14 = sum14 % 10;
+    const expectedCd = (10 - remainder14) % 10;
+
+    return { digits14, steps, sum14, remainder14, expectedCd };
+  };
+
+  const copyText = async (text: string): Promise<boolean> => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // lanjut ke fallback textarea
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  // Elemen DOM
+  const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-imei-mode]'));
+  const panelSingle = document.getElementById('panel-single');
+  const panelBatch = document.getElementById('panel-batch');
+
+  const statStatusEl = document.getElementById('imei-stat-status');
+  const statFormatEl = document.getElementById('imei-stat-format');
+  const statCdEl = document.getElementById('imei-stat-cd');
+  const statSumEl = document.getElementById('imei-stat-sum');
+
+  const imeiInput = document.getElementById('imei-input') as HTMLInputElement | null;
+  const clearSingleBtn = document.getElementById('btn-clear-single') as HTMLButtonElement | null;
+  const sampleButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-sample]'));
+  const inputAlertEl = document.getElementById('imei-input-alert');
+
+  const verdictBox = document.getElementById('imei-verdict-box');
+  const verdictBadge = document.getElementById('verdict-badge');
+  const verdictDigitsPill = document.getElementById('verdict-digits-pill');
+  const verdictTitle = document.getElementById('verdict-title');
+  const verdictDesc = document.getElementById('verdict-desc');
+  const verdictSuggestedWrap = document.getElementById('verdict-suggested-wrap');
+  const verdictSuggestedLabel = document.getElementById('verdict-suggested-label');
+  const verdictSuggestedCode = document.getElementById('verdict-suggested-code');
+  const applySuggestedBtn = document.getElementById('btn-apply-suggested') as HTMLButtonElement | null;
+
+  const copyDigitsBtn = document.getElementById('btn-copy-digits') as HTMLButtonElement | null;
+  const copySummaryBtn = document.getElementById('btn-copy-summary') as HTMLButtonElement | null;
+  const singleFeedbackEl = document.getElementById('single-feedback');
+
+  const structEmptyEl = document.getElementById('struct-empty');
+  const structContentEl = document.getElementById('struct-content');
+  const segTacVal = document.getElementById('seg-tac-val');
+  const segSnrVal = document.getElementById('seg-snr-val');
+  const segTailBox = document.getElementById('seg-tail-box');
+  const segTailTag = document.getElementById('seg-tail-tag');
+  const segTailVal = document.getElementById('seg-tail-val');
+  const segTailDesc = document.getElementById('seg-tail-desc');
+  const rbiCodeEl = document.getElementById('rbi-code');
+  const rbiDescEl = document.getElementById('rbi-desc');
+  const structSpecialNote = document.getElementById('struct-special-note');
+
+  const luhnStepsCard = document.getElementById('luhn-steps-card');
+  const luhnTableBody = document.getElementById('luhn-table-body');
+  const stepsFormulaBadge = document.getElementById('steps-formula-badge');
+  const luhnMathSummary = document.getElementById('luhn-math-summary');
+  const imeisvInfoCard = document.getElementById('imeisv-info-card');
+
+  const batchInput = document.getElementById('batch-input') as HTMLTextAreaElement | null;
+  const batchCheckBtn = document.getElementById('btn-batch-check') as HTMLButtonElement | null;
+  const batchSampleBtn = document.getElementById('btn-batch-sample') as HTMLButtonElement | null;
+  const batchCopyBtn = document.getElementById('btn-batch-copy') as HTMLButtonElement | null;
+  const batchCsvBtn = document.getElementById('btn-batch-csv') as HTMLButtonElement | null;
+  const batchClearBtn = document.getElementById('btn-batch-clear') as HTMLButtonElement | null;
+  const batchFeedbackEl = document.getElementById('batch-feedback');
+  const batchSummaryStrip = document.getElementById('batch-summary-strip');
+  const batchStatTotal = document.getElementById('batch-stat-total');
+  const batchStatValid = document.getElementById('batch-stat-valid');
+  const batchStatInvalid = document.getElementById('batch-stat-invalid');
+  const batchStatOther = document.getElementById('batch-stat-other');
+  const batchResultsCard = document.getElementById('batch-results-card');
+  const batchTableBody = document.getElementById('batch-table-body');
+
+  let currentMode: ToolMode = 'single';
+  let currentCleanDigits = '';
+  let currentSuggested = '';
+  let currentSummaryText = '';
+  let currentBatchRows: BatchRow[] = [];
+  let singleFeedbackTimer: number | undefined;
+  let batchFeedbackTimer: number | undefined;
+
+  const setFeedback = (el: HTMLElement | null, msg: string, isOk: boolean, isBatch = false) => {
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.toggle('is-ok', isOk);
+    if (isBatch) {
+      if (batchFeedbackTimer !== undefined) window.clearTimeout(batchFeedbackTimer);
+      if (msg) {
+        batchFeedbackTimer = window.setTimeout(() => {
+          el.textContent = '';
+          el.classList.remove('is-ok');
+        }, 2800);
+      }
+    } else {
+      if (singleFeedbackTimer !== undefined) window.clearTimeout(singleFeedbackTimer);
+      if (msg) {
+        singleFeedbackTimer = window.setTimeout(() => {
+          el.textContent = '';
+          el.classList.remove('is-ok');
+        }, 2800);
+      }
+    }
+  };
+
+  const renderLuhnTable = (analysis: LuhnAnalysis, actualCd: number | null) => {
+    if (!luhnTableBody) return;
+    luhnTableBody.innerHTML = '';
+
+    const makeRow = (label: string, cells: { text: string; cls?: string }[]) => {
+      const tr = document.createElement('tr');
+      const th = document.createElement('td');
+      th.textContent = label;
+      tr.appendChild(th);
+      cells.forEach((cell) => {
+        const td = document.createElement('td');
+        td.textContent = cell.text;
+        if (cell.cls) td.className = cell.cls;
+        tr.appendChild(td);
+      });
+      return tr;
+    };
+
+    luhnTableBody.appendChild(
+      makeRow(
+        'Digit Asli',
+        analysis.steps.map((s) => ({ text: String(s.digit) }))
+      )
+    );
+    luhnTableBody.appendChild(
+      makeRow(
+        'Pengali',
+        analysis.steps.map((s) => ({
+          text: s.doubled ? '×2' : '×1',
+          cls: s.doubled ? 'is-doubled' : undefined,
+        }))
+      )
+    );
+    luhnTableBody.appendChild(
+      makeRow(
+        'Hasil Kali',
+        analysis.steps.map((s) => ({
+          text: String(s.rawProduct),
+          cls: s.reduced ? 'is-reduced' : undefined,
+        }))
+      )
+    );
+    luhnTableBody.appendChild(
+      makeRow(
+        'Masuk Jumlah',
+        analysis.steps.map((s) => ({
+          text: s.reduced ? `${s.rawProduct}-9=${s.finalVal}` : String(s.finalVal),
+          cls: s.reduced ? 'is-reduced' : undefined,
+        }))
+      )
+    );
+
+    if (stepsFormulaBadge) {
+      stepsFormulaBadge.textContent = `Sum ${analysis.sum14} → CD ${analysis.expectedCd}`;
+    }
+
+    if (luhnMathSummary) {
+      if (actualCd === null) {
+        luhnMathSummary.textContent = `Jumlah 14 digit = ${analysis.sum14} | ${analysis.sum14} mod 10 = ${analysis.remainder14} | Check Digit = (10 − ${analysis.remainder14}) mod 10 = ${analysis.expectedCd}`;
+      } else {
+        const total15 = analysis.sum14 + actualCd;
+        const mod15 = total15 % 10;
+        const verdictText = mod15 === 0 ? 'VALID (habis dibagi 10)' : 'TIDAK VALID (sisa ≠ 0)';
+        luhnMathSummary.textContent = `Jumlah 14 digit = ${analysis.sum14} | + Digit ke-15 (${actualCd}) = ${total15} | ${total15} mod 10 = ${mod15} → ${verdictText} | Seharusnya CD = ${analysis.expectedCd}`;
+      }
+    }
+  };
+
+  const resetSingleOutput = () => {
+    currentCleanDigits = '';
+    currentSuggested = '';
+    currentSummaryText = '';
+    if (statStatusEl) {
+      statStatusEl.textContent = 'Menunggu input';
+      statStatusEl.className = 'spec-item-value';
+    }
+    if (statFormatEl) statFormatEl.textContent = '—';
+    if (statCdEl) {
+      statCdEl.textContent = '—';
+      statCdEl.className = 'spec-item-value';
+    }
+    if (statSumEl) statSumEl.textContent = '—';
+    if (verdictBox) verdictBox.hidden = true;
+    if (structEmptyEl) structEmptyEl.hidden = false;
+    if (structContentEl) structContentEl.hidden = true;
+    if (luhnStepsCard) luhnStepsCard.hidden = true;
+    if (imeisvInfoCard) imeisvInfoCard.hidden = true;
+    if (copyDigitsBtn) copyDigitsBtn.disabled = true;
+    if (copySummaryBtn) copySummaryBtn.disabled = true;
+  };
+
+  const updateSingle = () => {
+    const raw = (imeiInput?.value ?? '').trim();
+    if (!raw) {
+      if (inputAlertEl) inputAlertEl.hidden = true;
+      resetSingleOutput();
+      return;
+    }
+
+    const strippedSpaces = raw.replace(/[\s-]/g, '');
+    const hasInvalidChars = /[^0-9]/.test(strippedSpaces);
+    const digits = strippedSpaces.replace(/\D/g, '');
+    currentCleanDigits = digits;
+
+    if (inputAlertEl) {
+      if (hasInvalidChars) {
+        inputAlertEl.textContent =
+          'Terdeteksi huruf atau simbol selain angka/spasi/tanda hubung. Karakter tersebut diabaikan saat perhitungan.';
+        inputAlertEl.hidden = false;
+      } else {
+        inputAlertEl.hidden = true;
+      }
+    }
+
+    if (digits.length !== 14 && digits.length !== 15 && digits.length !== 16) {
+      resetSingleOutput();
+      currentCleanDigits = digits;
+      if (statStatusEl) {
+        statStatusEl.textContent = 'Panjang belum pas';
+        statStatusEl.className = 'spec-item-value is-warn';
+      }
+      if (statFormatEl) statFormatEl.textContent = `${digits.length} digit`;
+      if (verdictBox) {
+        verdictBox.hidden = false;
+        verdictBox.className = 'verdict-box';
+      }
+      if (verdictBadge) {
+        verdictBadge.className = 'badge badge-warn';
+        verdictBadge.textContent = 'Periksa panjang';
+      }
+      if (verdictDigitsPill) verdictDigitsPill.textContent = `${digits.length} digit`;
+      if (verdictTitle) verdictTitle.textContent = 'Masukkan tepat 14, 15, atau 16 digit angka';
+      if (verdictDesc) {
+        verdictDesc.textContent =
+          digits.length < 14
+            ? `Kurang ${14 - digits.length} digit lagi untuk menghitung check digit (14 digit) atau ${15 - digits.length} digit lagi untuk validasi IMEI penuh (15 digit).`
+            : `Input memiliki ${digits.length} digit. IMEI standar berjumlah 15 digit (14 digit tanpa check digit), sedangkan IMEISV berjumlah 16 digit.`;
+      }
+      if (verdictSuggestedWrap) verdictSuggestedWrap.hidden = true;
+      if (copyDigitsBtn) copyDigitsBtn.disabled = digits.length === 0;
+      return;
+    }
+
+    // Input valid panjang: 14, 15, atau 16
+    if (copyDigitsBtn) copyDigitsBtn.disabled = false;
+    if (copySummaryBtn) copySummaryBtn.disabled = false;
+    if (structEmptyEl) structEmptyEl.hidden = true;
+    if (structContentEl) structContentEl.hidden = false;
+
+    const tac = digits.slice(0, 8);
+    const snr = digits.slice(8, 14);
+    const rbi = digits.slice(0, 2);
+
+    if (segTacVal) segTacVal.textContent = tac;
+    if (segSnrVal) segSnrVal.textContent = snr;
+    if (rbiCodeEl) rbiCodeEl.textContent = rbi;
+    if (rbiDescEl) rbiDescEl.textContent = lookupRbi(rbi);
+
+    const allSame = /^(\d)\1+$/.test(digits);
+    const isTestPrefix = rbi === '00' || (Number(rbi) >= 2 && Number(rbi) <= 9);
+    if (structSpecialNote) {
+      if (allSame) {
+        structSpecialNote.textContent =
+          'Catatan: Semua digit bernilai sama. Meski beberapa pola (seperti 000000000000000) lolos rumus Luhn, pola ini bukan nomor perangkat komersial yang lazim.';
+        structSpecialNote.hidden = false;
+      } else if (isTestPrefix) {
+        structSpecialNote.textContent =
+          'Catatan: Awalan RBI 00 atau 02–09 merupakan blok pengujian (Test IMEI) dalam standar GSMA.';
+        structSpecialNote.hidden = false;
+      } else {
+        structSpecialNote.hidden = true;
+      }
+    }
+
+    if (digits.length === 16) {
+      const svn = digits.slice(14, 16);
+      currentSuggested = '';
+      if (statStatusEl) {
+        statStatusEl.textContent = 'Format IMEISV';
+        statStatusEl.className = 'spec-item-value';
+      }
+      if (statFormatEl) statFormatEl.textContent = '16 digit (IMEISV)';
+      if (statCdEl) {
+        statCdEl.textContent = `SVN: ${svn}`;
+        statCdEl.className = 'spec-item-value';
+      }
+      if (statSumEl) statSumEl.textContent = 'Tidak berlaku';
+
+      if (verdictBox) {
+        verdictBox.hidden = false;
+        verdictBox.className = 'verdict-box is-info';
+      }
+      if (verdictBadge) {
+        verdictBadge.className = 'badge badge-accent';
+        verdictBadge.textContent = 'IMEISV 16 Digit';
+      }
+      if (verdictDigitsPill) verdictDigitsPill.textContent = '16 digit';
+      if (verdictTitle) verdictTitle.textContent = 'Struktur IMEISV Berhasil Diurai';
+      if (verdictDesc) {
+        verdictDesc.textContent =
+          'Format IMEISV mengganti check digit Luhn dengan 2 digit Software Version Number (SVN), sehingga rumus Luhn tidak digunakan pada format 16 digit ini.';
+      }
+      if (verdictSuggestedWrap) verdictSuggestedWrap.hidden = true;
+
+      if (segTailBox) segTailBox.className = 'segment-box segment-cd';
+      if (segTailTag) segTailTag.textContent = 'Digit 15–16 · SVN';
+      if (segTailVal) segTailVal.textContent = svn;
+      if (segTailDesc) segTailDesc.textContent = 'Software Version Number (versi perangkat lunak)';
+
+      if (luhnStepsCard) luhnStepsCard.hidden = true;
+      if (imeisvInfoCard) imeisvInfoCard.hidden = false;
+
+      currentSummaryText = [
+        `IMEISV: ${digits}`,
+        `TAC (8 digit): ${tac}`,
+        `SNR (6 digit): ${snr}`,
+        `SVN (2 digit): ${svn}`,
+        `RBI (${rbi}): ${lookupRbi(rbi)}`,
+        'Catatan: IMEISV tidak memakai check digit Luhn.',
+      ].join('\n');
+      return;
+    }
+
+    // 14 atau 15 digit -> Hitung Luhn
+    const analysis = analyzeLuhn14(digits.slice(0, 14));
+    const fullCalculated = `${analysis.digits14}${analysis.expectedCd}`;
+    if (luhnStepsCard) luhnStepsCard.hidden = false;
+    if (imeisvInfoCard) imeisvInfoCard.hidden = true;
+    if (statSumEl) statSumEl.textContent = `${analysis.sum14} (mod ${analysis.remainder14})`;
+
+    if (digits.length === 14) {
+      currentSuggested = fullCalculated;
+      if (statStatusEl) {
+        statStatusEl.textContent = 'Check digit siap';
+        statStatusEl.className = 'spec-item-value is-ok';
+      }
+      if (statFormatEl) statFormatEl.textContent = '14 digit (Tanpa CD)';
+      if (statCdEl) {
+        statCdEl.textContent = String(analysis.expectedCd);
+        statCdEl.className = 'spec-item-value is-ok';
+      }
+
+      if (verdictBox) {
+        verdictBox.hidden = false;
+        verdictBox.className = 'verdict-box is-info';
+      }
+      if (verdictBadge) {
+        verdictBadge.className = 'badge badge-accent';
+        verdictBadge.textContent = 'Hasil Hitung';
+      }
+      if (verdictDigitsPill) verdictDigitsPill.textContent = '14 → 15 digit';
+      if (verdictTitle) {
+        verdictTitle.textContent = `Check Digit Luhn (Angka ke-15): ${analysis.expectedCd}`;
+      }
+      if (verdictDesc) {
+        verdictDesc.textContent =
+          'Angka ke-15 ini melengkapi 14 digit awal agar total perhitungan Luhn habis dibagi 10.';
+      }
+      if (verdictSuggestedWrap) verdictSuggestedWrap.hidden = false;
+      if (verdictSuggestedLabel) verdictSuggestedLabel.textContent = 'IMEI Lengkap (15 digit):';
+      if (verdictSuggestedCode) verdictSuggestedCode.textContent = fullCalculated;
+      if (applySuggestedBtn) {
+        applySuggestedBtn.hidden = false;
+        applySuggestedBtn.textContent = 'Masukkan 15 Digit';
+      }
+
+      if (segTailBox) segTailBox.className = 'segment-box segment-cd is-valid';
+      if (segTailTag) segTailTag.textContent = 'Digit 15 · CD (Hitung)';
+      if (segTailVal) segTailVal.textContent = String(analysis.expectedCd);
+      if (segTailDesc) segTailDesc.textContent = 'Hasil kalkulasi Luhn dari 14 digit awal';
+
+      renderLuhnTable(analysis, null);
+      currentSummaryText = [
+        `Input (14 digit): ${digits}`,
+        `Check Digit (Luhn): ${analysis.expectedCd}`,
+        `IMEI Lengkap (15 digit): ${fullCalculated}`,
+        `TAC (8 digit): ${tac} | SNR (6 digit): ${snr}`,
+        `RBI (${rbi}): ${lookupRbi(rbi)}`,
+      ].join('\n');
+      return;
+    }
+
+    // 15 digit -> Validasi
+    const actualCd = Number(digits[14]);
+    const isValid = actualCd === analysis.expectedCd;
+
+    if (isValid) {
+      currentSuggested = '';
+      if (statStatusEl) {
+        statStatusEl.textContent = 'Valid (Luhn ✓)';
+        statStatusEl.className = 'spec-item-value is-ok';
+      }
+      if (statFormatEl) statFormatEl.textContent = '15 digit (IMEI)';
+      if (statCdEl) {
+        statCdEl.textContent = `${actualCd} (Cocok ✓)`;
+        statCdEl.className = 'spec-item-value is-ok';
+      }
+
+      if (verdictBox) {
+        verdictBox.hidden = false;
+        verdictBox.className = 'verdict-box is-valid';
+      }
+      if (verdictBadge) {
+        verdictBadge.className = 'badge badge-success';
+        verdictBadge.textContent = 'VALID (Luhn Cocok)';
+      }
+      if (verdictDigitsPill) verdictDigitsPill.textContent = '15 digit';
+      if (verdictTitle) verdictTitle.textContent = 'Struktur IMEI Valid Secara Matematis';
+      if (verdictDesc) {
+        verdictDesc.textContent =
+          `Digit ke-15 (${actualCd}) cocok dengan hasil perhitungan Luhn. Tidak terdeteksi salah ketik pada pola angka ini.`;
+      }
+      if (verdictSuggestedWrap) verdictSuggestedWrap.hidden = true;
+      if (segTailBox) segTailBox.className = 'segment-box segment-cd is-valid';
+      if (segTailTag) segTailTag.textContent = 'Digit 15 · CD ✓';
+      if (segTailVal) segTailVal.textContent = String(actualCd);
+      if (segTailDesc) segTailDesc.textContent = 'Cocok dengan perhitungan Luhn (mod 10)';
+    } else {
+      currentSuggested = fullCalculated;
+      if (statStatusEl) {
+        statStatusEl.textContent = 'Tidak Valid';
+        statStatusEl.className = 'spec-item-value is-bad';
+      }
+      if (statFormatEl) statFormatEl.textContent = '15 digit (IMEI)';
+      if (statCdEl) {
+        statCdEl.textContent = `${actualCd} (≠ ${analysis.expectedCd})`;
+        statCdEl.className = 'spec-item-value is-bad';
+      }
+
+      if (verdictBox) {
+        verdictBox.hidden = false;
+        verdictBox.className = 'verdict-box is-invalid';
+      }
+      if (verdictBadge) {
+        verdictBadge.className = 'badge badge-warn';
+        verdictBadge.textContent = 'TIDAK VALID';
+      }
+      if (verdictDigitsPill) verdictDigitsPill.textContent = '15 digit';
+      if (verdictTitle) {
+        verdictTitle.textContent = `Check Digit Tidak Cocok (Tertulis ${actualCd}, Seharusnya ${analysis.expectedCd})`;
+      }
+      if (verdictDesc) {
+        verdictDesc.textContent =
+          'Kemungkinan besar ada digit yang salah ketik atau tertukar saat disalin. Periksa ulang angka dari layar *#06# atau kotak perangkat.';
+      }
+      if (verdictSuggestedWrap) verdictSuggestedWrap.hidden = false;
+      if (verdictSuggestedLabel) verdictSuggestedLabel.textContent = 'Jika 14 digit awal benar:';
+      if (verdictSuggestedCode) verdictSuggestedCode.textContent = fullCalculated;
+      if (applySuggestedBtn) {
+        applySuggestedBtn.hidden = false;
+        applySuggestedBtn.textContent = 'Cek Versi Ini';
+      }
+      if (segTailBox) segTailBox.className = 'segment-box segment-cd is-invalid';
+      if (segTailTag) segTailTag.textContent = 'Digit 15 · CD ✗';
+      if (segTailVal) segTailVal.textContent = `${actualCd} (≠${analysis.expectedCd})`;
+      if (segTailDesc) segTailDesc.textContent = `Seharusnya ${analysis.expectedCd} menurut Luhn`;
+    }
+
+    renderLuhnTable(analysis, actualCd);
+    currentSummaryText = [
+      `IMEI: ${digits}`,
+      `Status Luhn: ${isValid ? 'VALID' : 'TIDAK VALID'}`,
+      `Digit ke-15 tertulis: ${actualCd} | Hasil hitung Luhn: ${analysis.expectedCd}`,
+      `TAC (8 digit): ${tac} | SNR (6 digit): ${snr}`,
+      `RBI (${rbi}): ${lookupRbi(rbi)}`,
+    ].join('\n');
+  };
+
+  // --- Mode Batch ---
+  const parseBatchLine = (rawLine: string, idx: number): BatchRow => {
+    const trimmed = rawLine.trim();
+    let label = '';
+    let valuePart = trimmed;
+
+    const sepMatch = trimmed.match(/^(.+?)\s*[:|\t]\s*(.+)$/);
+    if (sepMatch) {
+      label = sepMatch[1].trim();
+      valuePart = sepMatch[2].trim();
+    }
+
+    const compact = valuePart.replace(/[\s-]/g, '');
+    if (/[^0-9]/.test(compact) || compact.length === 0) {
+      return {
+        index: idx,
+        label: label || trimmed,
+        digits: compact,
+        format: '—',
+        statusKind: 'error',
+        statusText: 'Format salah',
+        tacSnr: '—',
+        note: 'Mengandung huruf/simbol yang tidak valid.',
+      };
+    }
+
+    if (compact.length === 16) {
+      const tac = compact.slice(0, 8);
+      const snr = compact.slice(8, 14);
+      const svn = compact.slice(14, 16);
+      return {
+        index: idx,
+        label,
+        digits: compact,
+        format: 'IMEISV (16)',
+        statusKind: 'imeisv',
+        statusText: 'Info IMEISV',
+        tacSnr: `${tac} / ${snr}`,
+        note: `SVN ${svn} (tanpa cek Luhn)`,
+      };
+    }
+
+    if (compact.length === 14) {
+      const analysis = analyzeLuhn14(compact);
+      const tac = compact.slice(0, 8);
+      const snr = compact.slice(8, 14);
+      return {
+        index: idx,
+        label,
+        digits: compact,
+        format: '14 Digit',
+        statusKind: 'calc14',
+        statusText: 'Hitung CD',
+        tacSnr: `${tac} / ${snr}`,
+        note: `CD: ${analysis.expectedCd} → ${compact}${analysis.expectedCd}`,
+      };
+    }
+
+    if (compact.length === 15) {
+      const analysis = analyzeLuhn14(compact.slice(0, 14));
+      const actualCd = Number(compact[14]);
+      const tac = compact.slice(0, 8);
+      const snr = compact.slice(8, 14);
+      const ok = actualCd === analysis.expectedCd;
+      return {
+        index: idx,
+        label,
+        digits: compact,
+        format: 'IMEI (15)',
+        statusKind: ok ? 'valid' : 'invalid',
+        statusText: ok ? 'VALID ✓' : 'TIDAK VALID',
+        tacSnr: `${tac} / ${snr}`,
+        note: ok
+          ? `Check digit ${actualCd} cocok`
+          : `Tertulis ${actualCd}, seharusnya ${analysis.expectedCd}`,
+      };
+    }
+
+    return {
+      index: idx,
+      label,
+      digits: compact,
+      format: `${compact.length} Digit`,
+      statusKind: 'error',
+      statusText: 'Panjang salah',
+      tacSnr: '—',
+      note: 'Harus tepat 14, 15, atau 16 digit.',
+    };
+  };
+
+  const runBatchCheck = () => {
+    const rawLines = (batchInput?.value ?? '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0);
+
+    if (rawLines.length === 0) {
+      currentBatchRows = [];
+      if (batchSummaryStrip) batchSummaryStrip.hidden = true;
+      if (batchResultsCard) batchResultsCard.hidden = true;
+      if (batchCopyBtn) batchCopyBtn.disabled = true;
+      if (batchCsvBtn) batchCsvBtn.disabled = true;
+      setFeedback(batchFeedbackEl, 'Tempel minimal 1 baris IMEI terlebih dahulu.', false, true);
+      return;
+    }
+
+    const limited = rawLines.slice(0, MAX_BATCH_LINES);
+    const truncated = rawLines.length > MAX_BATCH_LINES;
+    currentBatchRows = limited.map((line, i) => parseBatchLine(line, i + 1));
+
+    let validCount = 0;
+    let invalidCount = 0;
+    let otherCount = 0;
+
+    currentBatchRows.forEach((row) => {
+      if (row.statusKind === 'valid') validCount++;
+      else if (row.statusKind === 'invalid') invalidCount++;
+      else otherCount++;
+    });
+
+    if (batchStatTotal) batchStatTotal.textContent = String(currentBatchRows.length);
+    if (batchStatValid) batchStatValid.textContent = String(validCount);
+    if (batchStatInvalid) batchStatInvalid.textContent = String(invalidCount);
+    if (batchStatOther) batchStatOther.textContent = String(otherCount);
+    if (batchSummaryStrip) batchSummaryStrip.hidden = false;
+
+    if (batchTableBody) {
+      batchTableBody.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      currentBatchRows.forEach((row) => {
+        const tr = document.createElement('tr');
+
+        const tdIdx = document.createElement('td');
+        tdIdx.textContent = String(row.index);
+        tr.appendChild(tdIdx);
+
+        const tdInput = document.createElement('td');
+        const mainSpan = document.createElement('span');
+        mainSpan.className = 'batch-mono';
+        mainSpan.textContent = row.digits || row.label;
+        tdInput.appendChild(mainSpan);
+        if (row.label && row.digits && row.label !== row.digits) {
+          const sub = document.createElement('span');
+          sub.className = 'batch-label-sub';
+          sub.textContent = row.label;
+          tdInput.appendChild(sub);
+        }
+        tr.appendChild(tdInput);
+
+        const tdFmt = document.createElement('td');
+        tdFmt.textContent = row.format;
+        tr.appendChild(tdFmt);
+
+        const tdStatus = document.createElement('td');
+        const badge = document.createElement('span');
+        if (row.statusKind === 'valid') badge.className = 'badge badge-success';
+        else if (row.statusKind === 'invalid' || row.statusKind === 'error') badge.className = 'badge badge-warn';
+        else badge.className = 'badge badge-accent';
+        badge.textContent = row.statusText;
+        tdStatus.appendChild(badge);
+        tr.appendChild(tdStatus);
+
+        const tdTac = document.createElement('td');
+        tdTac.className = 'batch-mono';
+        tdTac.textContent = row.tacSnr;
+        tr.appendChild(tdTac);
+
+        const tdNote = document.createElement('td');
+        tdNote.textContent = row.note;
+        tr.appendChild(tdNote);
+
+        frag.appendChild(tr);
+      });
+      batchTableBody.appendChild(frag);
+    }
+
+    if (batchResultsCard) batchResultsCard.hidden = false;
+    if (batchCopyBtn) batchCopyBtn.disabled = false;
+    if (batchCsvBtn) batchCsvBtn.disabled = false;
+
+    setFeedback(
+      batchFeedbackEl,
+      truncated
+        ? `Diperiksa ${MAX_BATCH_LINES} baris pertama (batas maksimal 50 baris).`
+        : `${currentBatchRows.length} baris selesai diperiksa.`,
+      true,
+      true
+    );
+  };
+
+  const csvCell = (val: string): string => `"${val.replace(/"/g, '""')}"`;
+
+  // --- Event Listeners ---
+  const switchMode = (mode: ToolMode) => {
+    currentMode = mode;
+    modeButtons.forEach((btn) => {
+      const active = btn.dataset.imeiMode === mode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    if (panelSingle) panelSingle.hidden = mode !== 'single';
+    if (panelBatch) panelBatch.hidden = mode !== 'batch';
+    if (mode === 'single') {
+      updateSingle();
+    } else if (currentBatchRows.length > 0 && statStatusEl) {
+      statStatusEl.textContent = 'Mode Massal';
+      statStatusEl.className = 'spec-item-value';
+      if (statFormatEl) statFormatEl.textContent = `${currentBatchRows.length} baris`;
+      if (statCdEl) {
+        statCdEl.textContent = '—';
+        statCdEl.className = 'spec-item-value';
+      }
+      if (statSumEl) statSumEl.textContent = 'Lihat tabel';
+    }
+  };
+
+  modeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.imeiMode as ToolMode | undefined;
+      if (m) switchMode(m);
+    });
+  });
+
+  imeiInput?.addEventListener('input', updateSingle);
+
+  clearSingleBtn?.addEventListener('click', () => {
+    if (imeiInput) {
+      imeiInput.value = '';
+      imeiInput.focus();
+    }
+    updateSingle();
+  });
+
+  sampleButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sample = btn.dataset.sample;
+      if (sample && imeiInput) {
+        imeiInput.value = sample;
+        updateSingle();
+      }
+    });
+  });
+
+  applySuggestedBtn?.addEventListener('click', () => {
+    if (currentSuggested && imeiInput) {
+      imeiInput.value = currentSuggested;
+      updateSingle();
+    }
+  });
+
+  copyDigitsBtn?.addEventListener('click', async () => {
+    if (!currentCleanDigits) return;
+    const ok = await copyText(currentCleanDigits);
+    setFeedback(
+      singleFeedbackEl,
+      ok ? `Angka ${currentCleanDigits} berhasil disalin.` : 'Gagal menyalin angka.',
+      ok
+    );
+  });
+
+  copySummaryBtn?.addEventListener('click', async () => {
+    if (!currentSummaryText) return;
+    const ok = await copyText(currentSummaryText);
+    setFeedback(
+      singleFeedbackEl,
+      ok ? 'Ringkasan hasil berhasil disalin.' : 'Gagal menyalin ringkasan.',
+      ok
+    );
+  });
+
+  batchCheckBtn?.addEventListener('click', runBatchCheck);
+
+  batchSampleBtn?.addEventListener('click', () => {
+    if (!batchInput) return;
+    batchInput.value = [
+      'Contoh Valid 1: 490154203237518',
+      'Contoh Valid 2: 356938035643809',
+      'Contoh Salah CD: 490154203237517',
+      'Hitung 14 Digit: 35693803564380',
+      'Contoh IMEISV: 4901542032375101',
+    ].join('\n');
+    runBatchCheck();
+  });
+
+  batchCopyBtn?.addEventListener('click', async () => {
+    if (currentBatchRows.length === 0) return;
+    const lines = currentBatchRows.map(
+      (r) =>
+        `${r.index}. ${r.label ? `[${r.label}] ` : ''}${r.digits} | ${r.format} | ${r.statusText} | ${r.note}`
+    );
+    const ok = await copyText(lines.join('\n'));
+    setFeedback(
+      batchFeedbackEl,
+      ok ? 'Laporan batch berhasil disalin.' : 'Gagal menyalin laporan.',
+      ok,
+      true
+    );
+  });
+
+  batchCsvBtn?.addEventListener('click', () => {
+    if (currentBatchRows.length === 0) return;
+    const header = ['No', 'Label', 'Nomor', 'Format', 'Status', 'TAC / SNR', 'Keterangan'];
+    const body = currentBatchRows.map((r) => [
+      String(r.index),
+      r.label,
+      r.digits,
+      r.format,
+      r.statusText,
+      r.tacSnr,
+      r.note,
+    ]);
+    const csvContent = [header, ...body].map((cols) => cols.map(csvCell).join(',')).join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'hasil-cek-imei-luhn-zaycomcell.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setFeedback(batchFeedbackEl, 'File CSV berhasil diunduh.', true, true);
+  });
+
+  batchClearBtn?.addEventListener('click', () => {
+    if (batchInput) batchInput.value = '';
+    currentBatchRows = [];
+    if (batchSummaryStrip) batchSummaryStrip.hidden = true;
+    if (batchResultsCard) batchResultsCard.hidden = true;
+    if (batchCopyBtn) batchCopyBtn.disabled = true;
+    if (batchCsvBtn) batchCsvBtn.disabled = true;
+    setFeedback(batchFeedbackEl, 'Daftar batch dibersihkan.', false, true);
+  });
+
+  // Inisialisasi default
+  updateSingle();
+</script>
